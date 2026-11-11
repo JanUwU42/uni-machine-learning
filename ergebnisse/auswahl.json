@@ -1,0 +1,6 @@
+{
+  "verfahren": "Random Forest",
+  "schwellenwert_holdout": 0.52,
+  "cv_f1": 0.26788154897494304,
+  "cv_auc": 0.7493366483839143
+}

@@ -1,0 +1,113 @@
+=== Teil a) Zielattribut TARGET_BETRUG ===
+Trainingsdaten: 30000 Zeilen, 44 Spalten | Klassifizierungsdaten: 20000 Zeilen
+nein: 28254 (94.18%) | ja: 1746 (5.82%)
+Verhältnis nein:ja = 16.2 : 1
+Accuracy eines Modells, das immer 'nein' sagt: 94.18%
+Doppelte BESTELLIDENT: 0
+
+Betrugsquote nach Zahlungsmethode:
+             Betrugsquote  Anzahl
+Z_METHODE                        
+Kreditkarte        0.0539    9796
+Kundenkarte        0.0123    1550
+Lastschrift        0.0580    3846
+Rechnung           0.0659   14808
+
+Betrugsquote nach Neukunde:
+          Betrugsquote  Anzahl
+NEUKUNDE                      
+ja              0.0812   15032
+nein            0.0351   14968
+
+Betrugsquote nach Wochentag:
+    Betrugsquote  Anzahl
+Mo        0.0613    3571
+Di        0.0444    2976
+Mi        0.0498    4296
+Do        0.0506    3618
+Fr        0.0509    4224
+Sa        0.0608    5958
+So        0.0786    5357
+
+Betrugsquote nach Uhrzeit (Stunde):
+           Betrugsquote  Anzahl
+TIME_BEST                      
+0                0.0570     983
+1                0.0649     817
+2                0.0831     915
+3                0.0541     906
+4                0.0615     959
+5                0.0592     979
+6                0.0558     950
+7                0.0613    1076
+8                0.0534    1311
+9                0.0610    1507
+10               0.0514    1672
+11               0.0556    1872
+12               0.0508    1475
+13               0.0586    1671
+14               0.0549    1896
+15               0.0643    1726
+16               0.0633    1469
+17               0.0500    1320
+18               0.0593    1264
+19               0.0607    1088
+20               0.0682    1115
+21               0.0582     997
+22               0.0474    1013
+23               0.0530    1019
+
+Betrugsquote nach E-Mail angegeben:
+         Betrugsquote  Anzahl
+B_EMAIL                      
+ja             0.0481   23963
+nein           0.0982    6037
+
+Betrugsquote nach Aktuelle Mahnstufe:
+          Betrugsquote  Anzahl
+MAHN_AKT                      
+0               0.0583   28559
+1               0.0398    1182
+2               0.1032     126
+3               0.1654     133
+
+Betrugsquote, wenn Prüfkennzeichen = ja:
+  CHK_LADR: 12.60% bei 1135 Bestellungen
+  CHK_RADR: 18.02% bei 111 Bestellungen
+  CHK_KTO: 10.23% bei 88 Bestellungen
+  CHK_CARD: 10.28% bei 107 Bestellungen
+  CHK_COOKIE: 24.21% bei 95 Bestellungen
+  CHK_IP: 18.18% bei 121 Bestellungen
+
+Platzhalter und fehlende Werte:
+  B_GEBDATUM = 1899-12-30 (nicht angegeben): 9.81%
+  DATUM_LBEST = 1899-12-30 (keine Vorbestellung): 52.85%
+  Z_CARD_ART leer: 62.18% | Z_LAST_NAME leer: 49.36%
+
+=== Teil b) ANUMMER_01 bis ANUMMER_10 ===
+  ANUMMER_01: 100.00% belegt, 560 verschiedene Artikel
+  ANUMMER_02: 26.18% belegt, 560 verschiedene Artikel
+  ANUMMER_03: 10.66% belegt, 560 verschiedene Artikel
+  ANUMMER_04: 4.44% belegt, 498 verschiedene Artikel
+  ANUMMER_05: 1.80% belegt, 347 verschiedene Artikel
+  ANUMMER_06: 0.69% belegt, 178 verschiedene Artikel
+  ANUMMER_07: 0.32% belegt, 89 verschiedene Artikel
+  ANUMMER_08: 0.11% belegt, 33 verschiedene Artikel
+  ANUMMER_09: 0.02% belegt, 7 verschiedene Artikel
+  ANUMMER_10: 0.00% belegt, 0 verschiedene Artikel
+Anzahl belegter ANUMMER-Spalten == ANZ_BEST in 100.00% der Zeilen
+Anteil NULL-Zellen in den 10 Spalten: 85.58%
+Lange Form: 43266 Zeilen (Bestellung, Artikel), 560 verschiedene Artikel
+7-stellige Nummern mit führender Null: 41
+Bestellungen je Artikel: Median 77, min 51, max 105
+Mehrfach in derselben Bestellung genannte Artikel: 55
+Artikel in Klassifizierungsdaten: 560, davon nicht in Trainingsdaten: 0
+Betrugsquote nach erster Ziffer der Artikelnummer (Warengruppe):
+                 mean   size
+ARTIKELNUMMER               
+1              0.0580   6461
+2              0.0487   9623
+3              0.0558   3603
+4              0.0732  15814
+5              0.0534   4830
+6              0.0487   2935

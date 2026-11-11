@@ -1,0 +1,26 @@
+# Python / Node
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+node_modules/
+praesentation/dist/
+praesentation/.slidev/
+
+# LaTeX-Hilfsdateien
+ausarbeitung/*.aux
+ausarbeitung/*.log
+ausarbeitung/*.toc
+ausarbeitung/*.out
+ausarbeitung/*.fls
+ausarbeitung/*.fdb_latexmk
+ausarbeitung/*.synctex.gz
+
+# Vorlesungsunterlagen (urheberrechtlich geschützt, nicht hochladen)
+0_OrganisatorischesUndPruefungsleistung.pdf
+1_EinfuehrungUndUeberblick.pdf
+4_MaschinellesLernen_Ueberblick.pdf
+5_ueberwachtesLernen_*.pdf
+6_UnueberwachtesLernen_*.pdf
+Fahrradkauf_Dataset_CSV/
+
+.DS_Store

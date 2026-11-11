@@ -1,0 +1,540 @@
+\documentclass[11pt,a4paper,parskip=half,headings=small]{scrartcl}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{csquotes}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../ergebnisse/}{screenshots/}}
+\captionsetup{font=small,labelfont=bf}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\attr}[1]{\texttt{\detokenize{#1}}}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{gray!50},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1 {„}{{\glqq}}1 {“}{{\grqq}}1}
+
+% ---------------------------------------------------------------------------
+% TODO Gruppe: Namen und Matrikelnummern eintragen
+\newcommand{\gruppe}{Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)}
+% ---------------------------------------------------------------------------
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Westfälische Hochschule\\Fachbereich Wirtschaft und Informationstechnik\par}
+\vspace{3cm}
+{\large Projekte und Fallstudien in der Wirtschaftsinformatik\\Semesterbegleitende Leistung, Teil: Data Mining\par}
+\vspace{1.5cm}
+{\LARGE\bfseries\sffamily Betrugserkennung im Online-Handel\par}
+\vspace{0.4cm}
+{\Large\sffamily Vorhersage nicht bezahlter Bestellungen mit\\Entscheidungsbaum, Random Forest und neuronalem Netz\par}
+\vspace{3cm}
+{\large vorgelegt von\par\medskip\gruppe\par}
+\vfill
+{\large Prüfer: Prof. Dr. Jürgen Priemer\par\medskip Wintersemester 2026/27\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Einleitung und Vorgehensweise}
+
+Ein Online-Händler bietet neben Kredit- und Kundenkarte auch Rechnung und Lastschrift als
+Zahlungsmethoden an und liefert die Ware damit vor dem Zahlungseingang aus. Ein Teil der Bestellungen
+wird nie bezahlt. Ziel dieser Arbeit ist es, solche betrügerischen Bestellungen anhand der
+Bestelldaten vorherzusagen. Dafür stehen 30.000 Bestellungen mit bekanntem Zielattribut
+\attr{TARGET_BETRUG} (Trainingsdaten) und 20.000 Bestellungen ohne Zielattribut
+(Klassifizierungsdaten) zur Verfügung. Es handelt sich um eine binäre Klassifikation, also um
+überwachtes Lernen. Die Aufgabe entspricht nach unserer Recherche der des
+DATA-MINING-CUP 2005~\cite{dmc}; Ergebnisse von dort wurden nicht übernommen.
+
+Wir orientieren uns am CRISP-DM-Vorgehensmodell~\cite{crisp}: Geschäfts- und Datenverständnis
+(Teilaufgaben a und b), Datenaufbereitung, Modellierung und Evaluation (Teilaufgabe c) sowie
+Anwendung auf neue Daten (Teilaufgabe d).
+
+\paragraph{Werkzeug.} Die Aufgabenstellung lässt das Werkzeug offen. Wir haben Python mit den
+Bibliotheken pandas, scikit-learn~\cite{sklearn} und imbalanced-learn~\cite{imblearn} verwendet.
+Der gesamte Ablauf liegt als Skripte im Ordner \texttt{analyse/} vor und ist mit festem
+Zufallsstartwert reproduzierbar: \texttt{01\_exploration.py} (Teile a und b),
+\texttt{02\_training.py} (Teil c), \texttt{03\_vorhersage.py} (Teil d) sowie das Notebook
+\texttt{betrug\_vorhersage.ipynb}, das den Prozess aus Teil d Schritt für Schritt zeigt.
+Alle Zahlen und Abbildungen in diesem Dokument stammen aus diesen Läufen (Ordner \texttt{ergebnisse/}).
+
+% ===========================================================================
+\section{Teilaufgabe a: Analyse des Zielattributs}
+
+\subsection{Beobachtung: starkes Klassenungleichgewicht}
+
+Von den 30.000 Trainingsbestellungen sind nur 1.746 (5,8\,\%) als Betrug gekennzeichnet, 28.254
+(94,2\,\%) wurden bezahlt (Abbildung~\ref{fig:klassen}). Auf einen Betrugsfall kommen rund 16
+reguläre Bestellungen. Die Klassen sind also stark unausgewogen.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{a_klassenverteilung.pdf}
+\caption{Verteilung von \attr{TARGET_BETRUG} in den Trainingsdaten}
+\label{fig:klassen}
+\end{figure}
+
+\subsection{Warum das Data Mining dadurch erschwert wird}
+
+\begin{itemize}
+\item \textbf{Die Accuracy wird irreführend.} Ein \enquote{Modell}, das jede Bestellung als
+  \enquote{nein} einstuft, erreicht bereits 94,2\,\% Accuracy, erkennt aber keinen einzigen
+  Betrugsfall. Eine hohe Accuracy sagt hier also nichts über die Brauchbarkeit aus. Aussagekräftig
+  sind Precision und Recall für die Klasse \enquote{ja} sowie der F1-Score, der laut Vorlesung
+  gerade bei unbalancierten Datasets nützlich ist~\cite{skript}.
+\item \textbf{Lernverfahren bevorzugen die Mehrheitsklasse.} Die meisten Verfahren minimieren die
+  Gesamtzahl der Fehler. Da Fehler bei der seltenen Klasse kaum ins Gewicht fallen, ist
+  \enquote{immer nein} für das Verfahren eine bequeme Lösung~\cite{he}.
+\item \textbf{Wenig Lernmaterial für die interessante Klasse.} Für \enquote{ja} gibt es nur 1.746
+  Beispiele; nach Abzug der Testdaten bleiben 1.397. Muster, die nur einen Teil der Betrüger
+  betreffen, stützen sich auf wenige Fälle und sind entsprechend unsicher.
+\item \textbf{Die Fehlerarten kosten unterschiedlich viel.} Ein übersehener Betrug kostet den
+  Warenwert, ein Fehlalarm im ungünstigsten Fall einen verärgerten Kunden. Der Standard-Schwellenwert
+  von 50\,\% Wahrscheinlichkeit ist deshalb nicht automatisch der richtige.
+\end{itemize}
+
+\subsection{Weitere Auffälligkeiten}
+
+Abbildung~\ref{fig:quoten} zeigt die Betrugsquote für einige Merkmale. Neukunden (8,1\,\%) sind mehr
+als doppelt so oft betroffen wie Bestandskunden (3,5\,\%). Ohne E-Mail-Adresse liegt die Quote bei
+9,8\,\%, mit bei 4,8\,\%. Die Kundenkarte ist mit 1,2\,\% die sicherste Zahlungsmethode, die Rechnung
+mit 6,6\,\% die riskanteste. Sonntags (7,9\,\%) wird häufiger betrogen als dienstags (4,4\,\%).
+Sehr hohe Quoten zeigen die Prüfkennzeichen, etwa \attr{CHK_COOKIE} (24,2\,\%) oder \attr{CHK_IP}
+(18,2\,\%). Sie sind aber nur bei 95 bzw. 121 Bestellungen gesetzt und können daher nur einen
+kleinen Teil der Betrugsfälle erklären.
+
+\textbf{Kein einzelnes Merkmal trennt die Klassen deutlich.} Selbst in den auffälligsten Gruppen sind
+drei Viertel der Bestellungen regulär. Das lässt bereits erwarten, dass auch gute Modelle nur eine
+mäßige Trennschärfe erreichen.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{a_betrugsquote_merkmale.pdf}
+\caption{Betrugsquote nach ausgewählten Merkmalen; die gestrichelte Linie markiert den Durchschnitt von 5,8\,\%}
+\label{fig:quoten}
+\end{figure}
+
+Außerdem fällt bei der Datenqualität auf:
+\begin{itemize}
+\item Fehlende Werte sind nicht leer, sondern durch Platzhalter kodiert: Das Datum 30.12.1899 steht
+  bei \attr{B_GEBDATUM} für \enquote{nicht angegeben} (9,8\,\% der Zeilen) und bei \attr{DATUM_LBEST}
+  für \enquote{keine frühere Bestellung} (52,9\,\%). Würde man daraus ungeprüft ein Alter berechnen,
+  wären diese Kunden über 100 Jahre alt.
+\item \attr{TIME_BEST} enthält ebenfalls das Platzhalterdatum; nur die Uhrzeit ist relevant.
+\item \attr{Z_CARD_ART} und \attr{Z_LAST_NAME} sind je nach Zahlungsmethode leer.
+\item \attr{BESTELLIDENT} ist eine Schlüsselspalte und darf nicht als unabhängiges Attribut verwendet
+  werden~\cite{skript}.
+\end{itemize}
+
+% ===========================================================================
+\section{Teilaufgabe b: Die Spalten ANUMMER\_01 bis ANUMMER\_10}
+
+\subsection{Was sich dahinter verbirgt}
+
+Die zehn Spalten enthalten die Artikelnummern der bestellten Artikel, also den \textbf{Warenkorb} der
+Bestellung. Eine Bestellung mit drei Artikeln belegt \attr{ANUMMER_01} bis \attr{ANUMMER_03}, der Rest
+ist \texttt{NULL}. Die Zahl der belegten Spalten stimmt in allen 30.000 Zeilen mit \attr{ANZ_BEST}
+überein. Fachlich ist das eine 1:n-Beziehung (eine Bestellung, mehrere Bestellpositionen), die hier in
+eine einzige Tabellenzeile \enquote{flachgeklopft} wurde.
+
+\subsection{Warum die Darstellung ungünstig ist}
+
+\begin{itemize}
+\item \textbf{Die Spaltenposition hat keine Bedeutung.} Ob ein Artikel in \attr{ANUMMER_01} oder
+  \attr{ANUMMER_03} steht, ist Zufall. Ein Lernverfahren behandelt jede Spalte aber als eigenes
+  Attribut. Die Information \enquote{Artikel X wurde bestellt} verteilt sich so auf bis zu zehn
+  Attribute und kann nicht als ein Muster gelernt werden.
+\item \textbf{Fast alles ist leer.} 85,6\,\% der Zellen sind \texttt{NULL}. Schon \attr{ANUMMER_02}
+  ist nur in 26,2\,\% der Zeilen belegt, \attr{ANUMMER_05} in 1,8\,\%, \attr{ANUMMER_10} nie
+  (Abbildung~\ref{fig:artikel} links).
+\item \textbf{Artikelnummern sind nominal, sehen aber aus wie Zahlen.} Ein Werkzeug liest sie als
+  numerisch ein und würde Aussagen wie \enquote{Artikelnummer $>$ 400.000} bilden, die fachlich
+  sinnlos sind. Als nominales Attribut haben sie wiederum 560 Ausprägungen. Solche Attribute mit sehr
+  vielen Ausprägungen sind für Entscheidungsbäume ungeeignet und begünstigen Overfitting~\cite{skript}.
+\item \textbf{Starre Obergrenze und uneinheitliche Schreibweise.} Mehr als zehn Artikel lassen sich
+  nicht abbilden. Zudem stehen 41 Nummern siebenstellig mit führender Null in den Daten
+  (z.\,B. \texttt{0609500} statt \texttt{609500}); ohne Bereinigung wären das scheinbar andere Artikel.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{b_artikelnummern.pdf}
+\caption{Links: Belegung der zehn Artikelspalten. Rechts: Betrugsquote je Bestellposition nach erster Ziffer der Artikelnummer}
+\label{fig:artikel}
+\end{figure}
+
+\subsection{Praktische Umformung}
+
+Wir haben die Daten umgeformt (Funktionen \texttt{artikel\_liste} und \texttt{artikel\_lang} in
+\texttt{features.py}):
+
+\begin{enumerate}
+\item \textbf{Normalisierung und lange Form.} Führende Nullen werden entfernt, die zehn Spalten zu
+  einer Tabelle mit einer Zeile je Bestellposition (\attr{BESTELLIDENT}, Artikelnummer) umgeformt.
+  Ergebnis: 43.266 Bestellpositionen mit 560 verschiedenen Artikeln. Jeder Artikel kommt zwischen 51-
+  und 105-mal vor (Median 77).
+\item \textbf{Warenkorb-Merkmale je Bestellung.} Aus der langen Form werden positionsunabhängige
+  Merkmale berechnet. Die erste Ziffer der Artikelnummer (1 bis 6) interpretieren wir als Warengruppe;
+  das ist eine Annahme, da keine Artikelstammdaten vorliegen. Je Bestellung entstehen: Anzahl
+  Artikel je Warengruppe (sechs Merkmale), Anzahl verschiedener Warengruppen und Anzahl doppelt
+  bestellter Artikel. Abbildung~\ref{fig:artikel} rechts zeigt, dass Warengruppe~4 mit 7,3\,\% eine
+  höhere Betrugsquote hat als die übrigen (4,9 bis 5,8\,\%).
+\item \textbf{Betrugsquote je Artikel (zusätzlich getestet).} Für jeden Artikel wurde die geglättete
+  Betrugsquote aus den Trainingsdaten berechnet und je Bestellung Maximum und Mittelwert gebildet.
+  Damit das Modell nicht \enquote{spickt}, wird die Quote für jede Trainingsbestellung ohne diese
+  selbst berechnet.
+\end{enumerate}
+
+\textbf{Ergebnis:} Die Warengruppen-Merkmale werden von den Modellen genutzt (\attr{WG_4_ANZ} erscheint
+in der dritten Ebene des Entscheidungsbaums, Abbildung~\ref{fig:baum}). Die Betrugsquote je Artikel
+brachte dagegen keinen Gewinn: Die Trennschärfe (AUC, 5-fache Kreuzvalidierung) veränderte sich bei
+allen drei Verfahren nur in der dritten Nachkommastelle und eher nach unten (Random Forest 0,749 ohne
+gegenüber 0,747 mit). Mit rund 77 Bestellungen und damit vier bis fünf Betrugsfällen je Artikel ist
+die Quote eines einzelnen Artikels zu unsicher. Sie wird im endgültigen Modell deshalb nicht verwendet.
+
+% ===========================================================================
+\section{Datenaufbereitung}
+
+Alle Schritte stehen in \texttt{features.py} und werden auf Trainings- und Klassifizierungsdaten
+identisch angewendet. Aus den 43 Rohspalten entstehen 61 numerische Merkmale:
+
+\begin{itemize}
+\item \textbf{ja/nein-Attribute} (17 Stück) werden zu 1/0.
+\item \textbf{Nominale Attribute} (\attr{Z_METHODE}, \attr{Z_CARD_ART}, \attr{TAG_BEST},
+  \attr{Z_LAST_NAME}) werden in je eine 0/1-Spalte pro Ausprägung zerlegt.
+\item \textbf{Uhrzeit:} Aus \attr{TIME_BEST} wird nur die Uhrzeit verwendet, zusätzlich zyklisch
+  kodiert (Sinus/Kosinus), damit 23~Uhr und 0~Uhr benachbart sind.
+\item \textbf{Geburtsdatum:} Alter in Jahren; bei Platzhalter ein Kennzeichen \enquote{fehlt} und
+  als Ersatzwert der Median.
+\item \textbf{Kundenhistorie:} Tage seit der letzten Bestellung (0, wenn keine vorhanden),
+  Anzahl und Wert früherer Bestellungen, Mahnstufen.
+\item \textbf{Karte:} Restlaufzeit der Karte in Monaten aus \attr{Z_CARD_VALID}.
+\item \textbf{Abgeleitet:} Bestellwert je Artikel, Summe der sechs \attr{CHK_}- und der sechs
+  \attr{FAIL_}-Kennzeichen, Warenkorb-Merkmale aus Abschnitt~3.
+\item \textbf{Entfernt:} \attr{BESTELLIDENT} (Schlüssel) und die rohen \attr{ANUMMER}-Spalten.
+\end{itemize}
+
+Da die Daten kein Bestelldatum enthalten, werden Alter und Zeitabstände zu einem festen Stichtag
+(01.03.2005, kurz nach der jüngsten \enquote{letzten Bestellung}) berechnet. Für das neuronale Netz
+werden alle Merkmale zusätzlich standardisiert (Mittelwert 0, Standardabweichung 1).
+
+% ===========================================================================
+\section{Teilaufgabe c: Training mit drei Verfahren}
+
+\subsection{Versuchsaufbau}
+
+\paragraph{Aufteilung.} 20\,\% der Trainingsdaten (6.000 Bestellungen, davon 349 Betrug) wurden
+zufällig als Testdaten zurückgehalten (Holdout-Methode). Die Aufteilung ist stratifiziert, d.\,h. die
+Betrugsquote ist in beiden Teilen gleich. Trainiert wurde auf den übrigen 24.000 Bestellungen (1.397
+Betrug). Alle Entscheidungen (Parameter, Schwellenwerte, Wahl des besten Verfahrens) wurden
+ausschließlich per 5-facher Kreuzvalidierung auf diesen 24.000 Bestellungen getroffen; die Testdaten
+dienen nur der abschließenden Bewertung.
+
+\paragraph{Verfahren.} Wir haben drei Verfahren aus der Vorlesung gewählt, die sich für eine binäre
+Klassifikation mit gemischten Attributen eignen und sich im Ansatz deutlich unterscheiden:
+
+\begin{itemize}
+\item \textbf{Entscheidungsbaum:} ein einzelner, gut interpretierbarer Baum. Maximale Tiefe 6 und
+  mindestens 50 Bestellungen je Blatt begrenzen die Baumgröße und damit das Overfitting.
+\item \textbf{Random Forest}~\cite{breiman}: 300 Bäume, die jeweils auf einer Bootstrap-Stichprobe und
+  mit zufälliger Attributauswahl trainiert werden; mindestens 20 Bestellungen je Blatt. Die
+  Vorhersage ist der Mittelwert über alle Bäume.
+\item \textbf{Neuronales Netz:} ein Multi-Layer-Perceptron mit einer verdeckten Schicht aus 16
+  Neuronen (Aktivierungsfunktion ReLU), trainiert mit Backpropagation über 60 Epochen und mit
+  starker Regularisierung (L2-Parameter 3,0).
+\end{itemize}
+
+\paragraph{Kennzahlen.} In den Konfusionsmatrizen stehen die tatsächlichen Klassen in den Zeilen und
+die vorhergesagten in den Spalten. \enquote{Positiv} ist die Klasse \enquote{ja} (Betrug):
+\begin{align*}
+\text{Precision}&=\frac{TP}{TP+FP}, & \text{Recall}&=\frac{TP}{TP+FN},\\[4pt]
+\text{Accuracy}&=\frac{TP+TN}{TP+TN+FP+FN}, & F_1&=\frac{2\cdot \text{Precision}\cdot \text{Recall}}{\text{Precision}+\text{Recall}}
+\end{align*}
+Die Precision beantwortet: Wie viele der als Betrug gemeldeten Bestellungen sind wirklich Betrug?
+Der Recall: Wie viele der tatsächlichen Betrugsfälle werden gefunden?
+
+\subsection{Stufe 1: Basisergebnis ohne Gegenmaßnahme}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{c_konfusion_1_basis.pdf}
+\caption{Konfusionsmatrizen der drei Verfahren ohne Gegenmaßnahme (6.000 Testbestellungen)}
+\label{fig:k1}
+\end{figure}
+
+Das Ergebnis in Abbildung~\ref{fig:k1} ist eindeutig: \textbf{Alle drei Verfahren sagen für jede der
+6.000 Testbestellungen \enquote{nein} vorher.} Die Accuracy beträgt jeweils 94,2\,\%, der Recall 0\,\%;
+die Precision ist nicht definiert, weil nie \enquote{ja} vorhergesagt wird. Die Modelle sind damit
+exakt so gut wie das triviale Modell aus Teilaufgabe a und für den Händler wertlos.
+
+Das ist die direkte Folge des Klassenungleichgewichts. Die Modelle haben durchaus etwas gelernt, sie
+ordnen riskante Bestellungen höhere Wahrscheinlichkeiten zu. Weil aber selbst in den riskantesten
+Gruppen weniger als die Hälfte der Bestellungen Betrug ist, überschreitet praktisch keine Bestellung
+die Schwelle von 50\,\%.
+
+\subsection{Verbesserungsmaßnahmen}
+
+Wir haben zwei Maßnahmen umgesetzt, die aufeinander aufbauen.
+
+\paragraph{Maßnahme 1: Ausgleich der Klassen beim Training (Stufe 2).} Die seltene Klasse erhält beim
+Training so viel Gewicht wie die häufige.
+\begin{itemize}
+\item Entscheidungsbaum und Random Forest: \textbf{Klassengewichte}. Jeder Betrugsfall zählt rund
+  16-mal so viel wie eine reguläre Bestellung (\texttt{class\_weight="balanced"}).
+\item Neuronales Netz: \textbf{Oversampling}. Die Betrugsfälle werden durch zufälliges Ziehen mit
+  Zurücklegen vervielfacht, bis beide Klassen gleich groß sind, weil das Verfahren in scikit-learn
+  keine Klassengewichte unterstützt. Wichtig: Das Oversampling erfolgt nur im Trainingsanteil.
+  Testdaten bleiben unverändert, sonst wären die Kennzahlen geschönt.
+\end{itemize}
+Als Alternative haben wir beim neuronalen Netz SMOTE~\cite{smote} (künstlich erzeugte Betrugsfälle)
+und Undersampling ausprobiert; beide waren in der Kreuzvalidierung nicht besser als das einfache
+Oversampling.
+
+\paragraph{Maßnahme 2: Schwellenwert anpassen (Stufe 3).} Nach dem Ausgleich melden die Modelle sehr
+viele Bestellungen. Statt der festen Schwelle 0,5 wird je Verfahren der Schwellenwert gewählt, der in
+der Kreuzvalidierung auf den Trainingsdaten den höchsten F1-Score ergibt. Das entspricht der in der
+Vorlesung gezeigten Idee, die vorhergesagten Wahrscheinlichkeiten nicht pauschal bei 50\,\%
+abzuschneiden, sondern nach Kosten und Nutzen~\cite{skript}.
+
+\subsection{Ergebnisse mit Verbesserungsmaßnahmen}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{c_konfusion_2_ausgleich.pdf}
+\caption{Konfusionsmatrizen nach Ausgleich der Klassen (Stufe 2), Schwellenwert 0,5}
+\label{fig:k2}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{c_konfusion_3_schwellenwert.pdf}
+\caption{Konfusionsmatrizen nach Ausgleich und Anpassung des Schwellenwerts (Stufe 3)}
+\label{fig:k3}
+\end{figure}
+
+\begin{table}[ht]
+\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\caption{Testergebnisse aller Verfahren und Stufen (6.000 Testbestellungen, davon 349 Betrug)}
+\label{tab:ergebnisse}
+\begin{tabular}{llrrrrrrrrr}
+\toprule
+Stufe & Verfahren & Schw. & TP & FP & FN & TN & Prec. & Recall & Acc. & F1\\
+\midrule
+\tabinput{../ergebnisse/c_testergebnisse.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabelle~\ref{tab:ergebnisse} fasst alle Läufe zusammen.
+
+\paragraph{Stufe 2.} Die Modelle erkennen jetzt 44 bis 67\,\% der Betrugsfälle (Abbildung~\ref{fig:k2}).
+Der Preis sind viele Fehlalarme: Das neuronale Netz meldet 1.796 Bestellungen, von denen nur 235
+Betrug sind (Precision 13,1\,\%). Die Accuracy sinkt auf 72 bis 85\,\% und liegt damit unter der des
+trivialen Modells, obwohl die Modelle offensichtlich nützlicher geworden sind. Das bestätigt die
+Aussage aus Teilaufgabe a, dass die Accuracy hier das falsche Maß ist.
+
+\paragraph{Stufe 3.} Mit angepasstem Schwellenwert (Abbildung~\ref{fig:k3}) sinkt die Zahl der
+Fehlalarme deutlich, bei moderatem Verlust an Recall. Der F1-Score steigt bei allen drei Verfahren.
+Die drei Verfahren liegen nun eng beieinander: Precision 18,5 bis 21,2\,\%, Recall 34,7 bis 41,3\,\%.
+
+\subsection{Stellungnahme zu den Ergebnissen}
+
+\begin{itemize}
+\item \textbf{Die Beobachtung aus a) war entscheidend.} Ohne Gegenmaßnahme liefern alle drei
+  Verfahren ein nutzloses Modell mit scheinbar sehr guter Accuracy. Erst der Ausgleich der Klassen
+  macht die Modelle brauchbar.
+\item \textbf{Die Modelle sind nützlich, aber weit von perfekt entfernt.} Der Random Forest der
+  Stufe 3 markiert 757 der 6.000 Testbestellungen (12,6\,\%) und findet darin 144 der 349
+  Betrugsfälle (41,3\,\%). Unter den markierten Bestellungen ist die Betrugsquote mit 19,0\,\% gut
+  dreimal so hoch wie im Durchschnitt (Lift $\approx$ 3,3). Umgekehrt bleiben 59\,\% der Betrugsfälle
+  unentdeckt, und vier von fünf Meldungen sind Fehlalarme.
+\item \textbf{Precision und Recall lassen sich nur gegeneinander tauschen.}
+  Abbildung~\ref{fig:pr} zeigt, dass kein Schwellenwert beides zugleich hoch bringt. Die Grenze liegt
+  in den Daten, nicht im Verfahren: Drei sehr unterschiedliche Verfahren erreichen fast dieselbe
+  Trennschärfe (AUC auf den Testdaten 0,71 bis 0,75).
+\item \textbf{Kein Hinweis auf Overfitting.} Kreuzvalidierung und Testdaten stimmen gut überein
+  (Random Forest: F1 0,268 gegenüber 0,260; AUC 0,749 gegenüber 0,740).
+\item \textbf{Fachliche Einordnung.} Wegen der Fehlalarme sollte der Händler markierte Bestellungen
+  nicht ablehnen, sondern für sie nur sichere Zahlungsarten (Vorkasse, Nachnahme, Kreditkarte mit
+  Prüfung) anbieten oder sie manuell prüfen. So kostet ein Fehlalarm wenig. Welcher Schwellenwert
+  wirtschaftlich optimal ist, hängt vom Verhältnis der Kosten eines übersehenen Betrugs zu denen
+  eines Fehlalarms ab. Diese Kosten sind in der Aufgabe nicht angegeben; deshalb haben wir den
+  F1-Score als neutrales Kriterium verwendet.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{c_precision_recall.pdf}
+\caption{Precision-Recall-Kurven der drei Verfahren (Stufe 2/3) auf den Testdaten}
+\label{fig:pr}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\textwidth]{c_merkmalswichtigkeit.pdf}
+\caption{Wichtigste Merkmale im Random Forest}
+\label{fig:wichtig}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{c_entscheidungsbaum.pdf}
+\caption{Obere Ebenen des Entscheidungsbaums (mit Klassengewichten; \enquote{value} zeigt die gewichteten Klassenanteile nein/ja)}
+\label{fig:baum}
+\end{figure}
+
+\paragraph{Welche Merkmale nutzen die Modelle?} Der Entscheidungsbaum (Abbildung~\ref{fig:baum}) trennt
+zuerst nach \attr{NEUKUNDE}, danach nach E-Mail-Angabe, Prüfkennzeichen und bisherigem Bestellwert.
+Das deckt sich mit Abschnitt~2. Im Random Forest (Abbildung~\ref{fig:wichtig}) stehen stetige Merkmale
+wie Bestellwert, Sitzungsdauer, Alter und Uhrzeit vorn. Dabei ist zu beachten, dass dieses
+Wichtigkeitsmaß Merkmale mit vielen verschiedenen Werten bevorzugt; die Rangfolge ist daher nur als
+grobe Orientierung zu lesen.
+
+\paragraph{Was könnte das Ergebnis weiter verbessern?} Zusätzliche Informationen hätten vermutlich
+den größten Effekt, etwa Artikelstammdaten (Preis, Warengruppe, Wiederverkaufswert), das
+Bestelldatum oder die Postleitzahl. Auf der Verfahrensseite kämen Boosting-Verfahren, eine
+systematische Parametersuche und eine echte Kostenmatrix in Frage.
+
+% ===========================================================================
+\section{Teilaufgabe d: Vorhersage für die Klassifizierungsdaten}
+
+\subsection{Wahl des Verfahrens}
+
+Wir haben den \textbf{Random Forest mit Klassengewichten und angepasstem Schwellenwert} gewählt.
+
+\begin{itemize}
+\item \textbf{Beste Trennschärfe.} In der Kreuzvalidierung auf den Trainingsdaten erreicht er die
+  höchste AUC (0,749; neuronales Netz 0,744; Entscheidungsbaum 0,717). Beim F1-Score liegen Random
+  Forest und neuronales Netz mit jeweils 0,268 gleichauf, der Entscheidungsbaum mit 0,233 dahinter.
+\item \textbf{Robustheit.} Der Random Forest liefert schon ohne Schwellenwert-Anpassung das
+  ausgewogenste Ergebnis (Stufe 2: F1 0,253), sein optimaler Schwellenwert liegt mit 0,52 nahe am
+  Standard. Das neuronale Netz reagierte in unseren Versuchen deutlich empfindlicher auf
+  Parameter und Zufallsstartwert.
+\item \textbf{Geringer Aufwand.} Er benötigt keine Skalierung und kein Oversampling und unterstützt
+  die Verbesserungsmaßnahme (Klassengewichte) direkt.
+\end{itemize}
+
+Auf den Testdaten hat das neuronale Netz einen minimal höheren F1-Score (0,263 gegenüber 0,260). Der
+Unterschied entspricht wenigen Bestellungen und liegt im Zufallsbereich. Die Wahl wurde bewusst
+anhand der Kreuzvalidierung und nicht anhand der Testdaten getroffen.
+
+\subsection{Durchgeführter Prozess}
+
+Abbildung~\ref{fig:prozess} zeigt den Ablauf. Für die endgültige Vorhersage wird das Modell auf
+\emph{allen} 30.000 Trainingsdaten neu trainiert, da die Testdaten ihren Zweck erfüllt haben und mehr
+Daten dem Modell helfen. Der Schwellenwert wird auf dieselbe Weise wie in Teil c per 5-facher
+Kreuzvalidierung bestimmt und ergibt erneut 0,52.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d_prozess.pdf}
+\caption{Prozess der Vorhersage in Teilaufgabe d}
+\label{fig:prozess}
+\end{figure}
+
+Die folgenden Screenshots stammen aus dem ausgeführten Notebook \texttt{analyse/betrug\_vorhersage.ipynb}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d_notebook_1.png}
+\caption{Screenshot: Daten laden und Aufbau der Pipeline (Schritte 1 und 2)}
+\label{fig:s1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d_notebook_2.png}
+\caption{Screenshot: aufbereitete Merkmale und Bestimmung des Schwellenwerts (Schritte 3 und 4)}
+\label{fig:s2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{d_notebook_3.png}
+\caption{Screenshot: Training auf allen Daten, Vorhersage und Ergebnisdatei (Schritte 5 und 6)}
+\label{fig:s3}
+\end{figure}
+
+\subsection{Ergebnis}
+
+Von den 20.000 neuen Bestellungen stuft das Modell \textbf{2.478 (12,4\,\%) als Betrug} und 17.522
+(87,6\,\%) als regulär ein. Der Anteil passt zur Kreuzvalidierung, in der 12,6\,\% markiert wurden.
+Er liegt bewusst über der tatsächlichen Betrugsquote von 5,8\,\%: Nach den Testergebnissen ist zu
+erwarten, dass etwa jede fünfte markierte Bestellung tatsächlich Betrug ist und rund 40\,\% aller
+Betrugsfälle erfasst werden. Abbildung~\ref{fig:scores} zeigt die Verteilung der Scores.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{d_score_verteilung.pdf}
+\caption{Verteilung der Betrugs-Scores in den Klassifizierungsdaten}
+\label{fig:scores}
+\end{figure}
+
+Die Ergebnisdateien liegen im Ordner \texttt{ergebnisse/}:
+\begin{itemize}
+\item \texttt{Klassifizierungsdaten\_Vorhersage.csv}: \attr{BESTELLIDENT}, vorhergesagtes
+  \attr{TARGET_BETRUG} (ja/nein) und der Score des Modells.
+\item \texttt{Klassifizierungsdaten\_mit\_Vorhersage.csv}: die vollständigen Klassifizierungsdaten,
+  ergänzt um die Spalte \attr{TARGET_BETRUG}.
+\end{itemize}
+Der Score ist wegen der Klassengewichte keine echte Betrugswahrscheinlichkeit, sondern eine Rangfolge:
+Je höher, desto verdächtiger. Der Händler kann damit die Prüfung der Bestellungen priorisieren.
+
+% ===========================================================================
+\section{Fazit}
+
+\begin{itemize}
+\item \textbf{a)} Nur 5,8\,\% der Trainingsbestellungen sind Betrug. Dieses Klassenungleichgewicht
+  macht die Accuracy unbrauchbar und verleitet Lernverfahren dazu, immer \enquote{nein} vorherzusagen.
+\item \textbf{b)} \attr{ANUMMER_01} bis \attr{ANUMMER_10} enthalten den Warenkorb in einer breiten,
+  überwiegend leeren Darstellung mit bedeutungsloser Spaltenposition. Wir haben ihn in eine lange
+  Form und in Warenkorb-Merkmale umgeformt. Der Zusatznutzen für die Vorhersage ist klein.
+\item \textbf{c)} Ohne Gegenmaßnahme erkennen Entscheidungsbaum, Random Forest und neuronales Netz
+  keinen einzigen Betrugsfall. Mit Klassengewichten bzw. Oversampling und angepasstem Schwellenwert
+  werden 35 bis 41\,\% der Betrugsfälle bei 19 bis 21\,\% Precision gefunden.
+\item \textbf{d)} Der Random Forest wurde als bestes Verfahren gewählt und markiert 2.478 der 20.000
+  neuen Bestellungen als Betrug.
+\end{itemize}
+
+Das Modell ersetzt keine Prüfung, eignet sich aber als Vorfilter: Rund ein Achtel der Bestellungen
+enthält etwa 40\,\% der Betrugsfälle. Für diese Bestellungen kann der Händler die Zahlungsarten
+einschränken, ohne die übrigen Kunden zu belasten.
+
+% ===========================================================================
+\begin{thebibliography}{9}
+\bibitem{breiman} Breiman, L.: Random Forests. In: Machine Learning 45 (2001), Nr.~1, S.~5--32.
+\bibitem{crisp} Chapman, P. et al.: CRISP-DM 1.0 -- Step-by-step data mining guide. SPSS Inc., 2000.
+\bibitem{smote} Chawla, N. V.; Bowyer, K. W.; Hall, L. O.; Kegelmeyer, W. P.: SMOTE: Synthetic Minority
+  Over-sampling Technique. In: Journal of Artificial Intelligence Research 16 (2002), S.~321--357.
+\bibitem{he} He, H.; Garcia, E. A.: Learning from Imbalanced Data. In: IEEE Transactions on Knowledge and
+  Data Engineering 21 (2009), Nr.~9, S.~1263--1284.
+\bibitem{imblearn} Lemaître, G.; Nogueira, F.; Aridas, C. K.: Imbalanced-learn: A Python Toolbox to Tackle
+  the Curse of Imbalanced Datasets in Machine Learning. In: Journal of Machine Learning Research 18
+  (2017), Nr.~17, S.~1--5.
+\bibitem{sklearn} Pedregosa, F. et al.: Scikit-learn: Machine Learning in Python. In: Journal of Machine
+  Learning Research 12 (2011), S.~2825--2830.
+\bibitem{skript} Priemer, J.: Projekte und Fallstudien in der Wirtschaftsinformatik -- Business
+  Intelligence + Machine Learning. Vorlesungsunterlagen, Kapitel 4 und 5, Westfälische Hochschule,
+  Wintersemester 2026/27.
+\bibitem{dmc} prudsys AG: DATA-MINING-CUP 2005 -- Betrugserkennung im Online-Handel. Aufgabenstellung des
+  Wettbewerbs, 2005.
+\end{thebibliography}
+
+\end{document}
