@@ -47,8 +47,8 @@ analyse/                 Python-Code
   03_vorhersage.py         Teil d
   04_prozessdiagramm.py    Prozessdiagramm zu Teil d
   betrug_vorhersage.ipynb  Teil d als ausgeführtes Notebook (Quelle der Screenshots)
-DatenDataMiningAufgabe/  Trainings- und Klassifizierungsdaten (CSV)
-material/                Aufgabenstellung (Vorlesungsunterlagen liegen nur lokal, nicht im Repo)
+material/                Aufgabenstellung sowie Trainings- und Klassifizierungsdaten (CSV);
+                         Vorlesungsunterlagen liegen nur lokal, nicht im Repo
 ergebnisse/              Abbildungen, Kennzahlen, Protokolle, Vorhersagedateien
 ausarbeitung/            LaTeX-Quelle und PDF
 praesentation/           Slidev-Quelle und PDF
@@ -61,7 +61,7 @@ Python-Analyse (Laufzeit wenige Minuten, fester Zufallsstartwert):
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r analyse/requirements.txt
-D=DatenDataMiningAufgabe
+D=material/DatenDataMiningAufgabe
 .venv/bin/python analyse/01_exploration.py $D/DMAufgabeTrainingsdaten.csv $D/DMAufgabeKlassifizierungsdaten.csv ergebnisse
 .venv/bin/python analyse/02_training.py    $D/DMAufgabeTrainingsdaten.csv ergebnisse
 .venv/bin/python analyse/03_vorhersage.py  $D/DMAufgabeTrainingsdaten.csv $D/DMAufgabeKlassifizierungsdaten.csv ergebnisse

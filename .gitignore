@@ -18,5 +18,6 @@ ausarbeitung/*.synctex.gz
 # Vorlesungsunterlagen (urheberrechtlich geschützt, nicht hochladen) - nur die Aufgabenstellung bleibt im Repo
 material/*
 !material/Aufgabenstellung_DataMining.pdf
+!material/DatenDataMiningAufgabe/
 
 .DS_Store
