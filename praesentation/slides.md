@@ -454,10 +454,24 @@ Der Schwellenwert wird wieder per Kreuzvalidierung bestimmt und ergibt erneut 0,
 
 # Teil d: Umsetzung – Schwellenwert bestimmen
 
-<img src="/bilder/folie_notebook_1.png" class="max-h-105 mx-auto border" />
+```python
+modell = baue_modell("Random Forest", ausgleich=True)   # class_weight="balanced_subsample"
+
+cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
+p_oof = cross_val_predict(modell, X, y, cv=cv, method="predict_proba")[:, 1]
+kandidaten = np.round(np.arange(0.05, 0.951, 0.01), 2)
+f1 = [f1_score(y, p_oof >= s) for s in kandidaten]
+schwelle = float(kandidaten[int(np.argmax(f1))])
+```
+
+```text
+Schwellenwert: 0.52   F1 = 0.263
+Kreuzvalidierung: TP=727  FP=3055  FN=1019  TN=25199
+Precision = 19.2%   Recall = 41.6%   Accuracy = 86.4%
+```
 
 <!--
-Screenshot aus dem ausgeführten Notebook analyse/betrug_vorhersage.ipynb.
+Code und Ausgabe aus dem Notebook analyse/betrug_vorhersage.ipynb.
 Jede Trainingsbestellung bekommt in der Kreuzvalidierung einen Score von einem Modell, das sie nicht gesehen hat. Schwelle mit dem besten F1: 0,52.
 -->
 
@@ -465,10 +479,25 @@ Jede Trainingsbestellung bekommt in der Kreuzvalidierung einen Score von einem M
 
 # Teil d: Umsetzung – Training und Vorhersage
 
-<img src="/bilder/folie_notebook_2.png" class="max-h-105 mx-auto border" />
+```python
+modell.fit(X, y)                                  # alle 30.000 Trainingsdaten
+score = modell.predict_proba(neu)[:, 1]           # 20.000 neue Bestellungen
+vorhersage = pd.DataFrame({SCHLUESSEL: neu[SCHLUESSEL],
+                           ZIEL: np.where(score >= schwelle, "ja", "nein"),
+                           "BETRUG_SCORE": score.round(4)})
+vorhersage.to_csv("../ergebnisse/Klassifizierungsdaten_Vorhersage.csv", sep=";", decimal=",")
+```
+
+```text
+TARGET_BETRUG            BESTELLIDENT;TARGET_BETRUG;BETRUG_SCORE
+nein    17522            2;nein;0,1993
+ja       2478            7;nein;0,3853
+Anteil 'ja': 12.39%      11;ja;0,6073
+```
 
 <!--
 Training auf allen 30.000 Trainingsdaten, dann Vorhersage für die 20.000 neuen Bestellungen. 2.478-mal „ja“.
+Rechts in der Ausgabe die ersten Zeilen der Ergebnisdatei.
 Falls gewünscht, kann das Notebook live gezeigt werden.
 -->
 

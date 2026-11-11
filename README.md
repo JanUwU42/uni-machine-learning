@@ -46,7 +46,7 @@ analyse/                 Python-Code
   02_training.py           Teil c
   03_vorhersage.py         Teil d
   04_prozessdiagramm.py    Prozessdiagramm zu Teil d
-  betrug_vorhersage.ipynb  Teil d als ausgeführtes Notebook (Quelle der Screenshots)
+  betrug_vorhersage.ipynb  Teil d als ausgeführtes Notebook
 material/                Aufgabenstellung sowie Trainings- und Klassifizierungsdaten (CSV);
                          Vorlesungsunterlagen liegen nur lokal, nicht im Repo
 ergebnisse/              Abbildungen, Kennzahlen, Protokolle, Vorhersagedateien
@@ -81,7 +81,7 @@ Präsentation:
 ```sh
 cd praesentation
 npm install && npx playwright install chromium
-node screenshots.mjs && ./kopiere_bilder.sh   # Notebook-Screenshots und Abbildungen aktualisieren
+./kopiere_bilder.sh                           # Abbildungen aus ergebnisse/ aktualisieren
 npm run dev                                   # Präsentieren im Browser (Sprechernotizen im Presenter-Modus)
 npm run export                                # praesentation.pdf erzeugen
 ```
