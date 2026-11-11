@@ -2,7 +2,7 @@
 theme: default
 title: Betrugserkennung im Online-Handel
 info: Projekte und Fallstudien in der Wirtschaftsinformatik – Teil Data Mining
-colorSchema: light
+colorSchema: dark
 aspectRatio: 16/9
 transition: none
 fonts:
@@ -197,7 +197,7 @@ Ein Werkzeug würde die Nummern als Zahl einlesen und Regeln wie „Artikelnumme
 </div>
 </div>
 
-<div class="mt-4 p-3 bg-gray-100 rounded text-sm">
+<div class="mt-4 kasten text-sm">
 
 **Ergebnis:** Warengruppe 4 ist auffällig (7,3 % statt 4,9 bis 5,8 %) und wird vom Entscheidungsbaum genutzt. Die Betrugsquote je Artikel bringt nichts (AUC 0,749 ohne, 0,747 mit): nur rund 77 Bestellungen je Artikel.
 
@@ -214,7 +214,7 @@ Ehrlich sagen: Die Umformung ist fachlich richtig, der Gewinn für die Vorhersag
 
 # Datenaufbereitung: 43 Spalten werden 61 Merkmale
 
-<div class="text-xs tabelle-kompakt">
+<div class="text-sm tabelle-kompakt">
 
 | Rohdaten | Aufbereitung |
 |---|---|
@@ -538,7 +538,7 @@ Der Score ist eine Rangfolge, keine echte Wahrscheinlichkeit. Der Händler kann 
 - **c)** Ohne Gegenmaßnahme 0 % Recall. Mit Klassenausgleich und Schwellenwert 35 bis 41 % Recall bei 19 bis 21 % Precision
 - **d)** Random Forest gewählt, 2.478 von 20.000 Bestellungen als Betrug markiert
 
-<div class="mt-6 p-3 bg-gray-100 rounded">
+<div class="mt-6 kasten">
 
 **Einsatz als Vorfilter:** Ein Achtel der Bestellungen enthält rund 40 % der Betrugsfälle. Für diese nur sichere Zahlungsarten anbieten oder manuell prüfen.
 
@@ -572,7 +572,3 @@ Mögliche Fragen:
 - Warum nur 19 % Precision? Die Attribute enthalten wenig Signal; drei Verfahren kommen auf dieselbe Grenze.
 - Was ist class_weight? Fehler bei Betrugsfällen werden beim Training rund 16-fach gewichtet.
 -->
-
-<style>
-.tabelle-kompakt td, .tabelle-kompakt th { padding: 0.3rem 0.5rem; }
-</style>

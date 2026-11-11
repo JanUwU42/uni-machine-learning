@@ -1,0 +1,109 @@
+/* Catppuccin Mocha – https://catppuccin.com/palette */
+:root {
+  --ctp-base: #1e1e2e;
+  --ctp-mantle: #181825;
+  --ctp-crust: #11111b;
+  --ctp-surface0: #313244;
+  --ctp-surface1: #45475a;
+  --ctp-overlay1: #7f849c;
+  --ctp-text: #cdd6f4;
+  --ctp-subtext1: #bac2de;
+  --ctp-subtext0: #a6adc8;
+  --ctp-mauve: #cba6f7;
+  --ctp-lavender: #b4befe;
+  --ctp-blue: #89b4fa;
+  --ctp-peach: #fab387;
+  --ctp-green: #a6e3a1;
+  --slidev-theme-primary: #cba6f7;
+}
+
+.slidev-layout {
+  background: var(--ctp-base);
+  color: var(--ctp-text);
+}
+
+.slidev-layout h1 {
+  color: var(--ctp-mauve);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+
+.slidev-layout h3 {
+  color: var(--ctp-lavender);
+  opacity: 1;
+}
+
+.slidev-layout strong {
+  color: var(--ctp-peach);
+  font-weight: 600;
+}
+
+.slidev-layout li::marker {
+  color: var(--ctp-mauve);
+}
+
+.slidev-layout a {
+  color: var(--ctp-blue);
+}
+
+/* Tabellen */
+.slidev-layout table th {
+  color: var(--ctp-lavender);
+  font-weight: 600;
+}
+
+.slidev-layout table tr,
+.slidev-layout table th,
+.slidev-layout table td {
+  border-color: var(--ctp-surface1);
+}
+
+/* Code */
+.slidev-layout :not(pre) > code {
+  background: var(--ctp-surface0);
+  color: var(--ctp-green);
+}
+
+.slidev-layout pre,
+.slidev-layout .slidev-code,
+.slidev-layout .shiki {
+  background: var(--ctp-mantle) !important;
+  border: 1px solid var(--ctp-surface0);
+  border-radius: 8px;
+}
+
+.slidev-layout .slidev-code {
+  font-size: 0.95em;
+  line-height: 1.5;
+}
+
+/* Hervorgehobener Kasten */
+.kasten {
+  background: var(--ctp-surface0);
+  border-left: 4px solid var(--ctp-mauve);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+}
+
+.kasten p {
+  margin: 0;
+}
+
+.tabelle-kompakt td,
+.tabelle-kompakt th {
+  padding: 0.3rem 0.5rem;
+}
+
+/* Titelfolie */
+.slidev-layout.cover {
+  background: linear-gradient(160deg, var(--ctp-base) 55%, var(--ctp-mantle));
+}
+
+.slidev-layout.cover h1 {
+  font-size: 3rem;
+}
+
+.slidev-layout.cover p {
+  color: var(--ctp-subtext1);
+}

@@ -23,7 +23,7 @@ from sklearn.tree import plot_tree
 
 from features import ZIEL, lade_daten
 from modelle import SEED, VERFAHREN, baue_modell
-from stil import BLAU_SEQ, GEDAEMPFT, ORANGE, TINTE, TINTE2, VERFAHREN_FARBE, de, plt, speichere
+from stil import TINTE2 as PFEIL, zellen_schrift, FLAECHE, BLAU_SEQ, GEDAEMPFT, ORANGE, TINTE, TINTE2, VERFAHREN_FARBE, de, plt, speichere
 
 warnings.filterwarnings("ignore", category=UserWarning)
 train_pfad, aus = sys.argv[1], Path(sys.argv[2])
@@ -130,7 +130,7 @@ def zeichne_matrix(ax, r, titel):
     namen = [["TN", "FP"], ["FN", "TP"]]
     for i in range(2):
         for j in range(2):
-            farbe = "white" if anteil[i, j] > 0.6 else TINTE
+            farbe = zellen_schrift(anteil[i, j])
             ax.text(j, i - 0.08, de(m[i, j], 0), ha="center", va="center", fontsize=13,
                     fontweight="bold", color=farbe)
             ax.text(j, i + 0.24, namen[i][j], ha="center", va="center", fontsize=8.5, color=farbe)
@@ -167,7 +167,7 @@ for verfahren in VERFAHREN:
     ax.plot(rec * 100, prec * 100, color=VERFAHREN_FARBE[verfahren], label=verfahren)
     r = erg[(erg["Verfahren"] == verfahren) & (erg["Stufe"] == STUFEN[2])].iloc[0]
     ax.plot(r["Recall"] * 100, r["Precision"] * 100, "o", ms=8, color=VERFAHREN_FARBE[verfahren],
-            markeredgecolor="white", markeredgewidth=2)
+            markeredgecolor=FLAECHE, markeredgewidth=2)
 ax.axhline(y_te.mean() * 100, color=GEDAEMPFT, lw=1, ls="--")
 ax.text(99, y_te.mean() * 100 - 3.2, "Zufall (Betrugsquote 5,8 %)", ha="right", fontsize=8, color=GEDAEMPFT)
 ax.set_xlabel("Recall in % (Anteil der erkannten Betrugsfälle)")
@@ -199,6 +199,13 @@ fig, ax = plt.subplots(figsize=(13, 5.5))
 plot_tree(baum.named_steps["modell"], max_depth=2, ax=ax, filled=True, rounded=True, fontsize=8,
           feature_names=list(baum.named_steps["aufbereitung"].get_feature_names_out()),
           class_names=["nein", "ja"], impurity=False, proportion=True, precision=2)
+for knoten in ax.texts:                       # Pfeile und Kanten-Beschriftung an das Farbschema anpassen
+    if knoten.arrow_patch is not None:
+        knoten.arrow_patch.set_color(PFEIL)
+    if knoten.get_bbox_patch() is None:
+        knoten.set_color(PFEIL)
+    else:
+        knoten.set_color("#0b0b0b")
 ax.set_title("Entscheidungsbaum mit Klassengewichten – die obersten drei Ebenen")
 ax.grid(False)
 speichere(fig, aus, "c_entscheidungsbaum")

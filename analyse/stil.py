@@ -1,4 +1,5 @@
 """Einheitlicher Diagrammstil für alle Abbildungen."""
+import os
 from pathlib import Path
 
 import matplotlib
@@ -7,17 +8,47 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 
-BLAU = "#2a78d6"      # kein Betrug / neutrale Reihe
-ORANGE = "#eb6834"    # Betrug
-AQUA = "#1baf7a"
-TINTE = "#0b0b0b"
-TINTE2 = "#52514e"
-GEDAEMPFT = "#898781"
-GITTER = "#e1e0d9"
-ACHSE = "#c3c2b7"
-FLAECHE = "#fcfcfb"
-BLAU_SEQ = LinearSegmentedColormap.from_list(
-    "blau", ["#eef4fd", "#cde2fb", "#86b6ef", "#3987e5", "#184f95"])
+# Zwei Farbschemata: "hell" (Ausarbeitung) und "mocha" (Catppuccin Mocha, für die Präsentation).
+# Auswahl über die Umgebungsvariable BETRUG_STIL.
+SCHEMA = os.environ.get("BETRUG_STIL", "hell")
+if SCHEMA == "mocha":
+    BLAU = "#89b4fa"      # kein Betrug / neutrale Reihe
+    ORANGE = "#fab387"    # Betrug (Peach)
+    AQUA = "#a6e3a1"
+    TINTE = "#cdd6f4"
+    TINTE2 = "#bac2de"
+    GEDAEMPFT = "#9399b2"
+    GITTER = "#313244"
+    ACHSE = "#585b70"
+    FLAECHE = "#1e1e2e"
+    KARTE = "#181825"
+    _SEQ = ["#313244", "#45475a", "#5f78b0", "#89b4fa"]
+    _HELLE_ZELLE_AB = 0.62     # ab diesem Anteil ist die Zelle hell -> dunkle Schrift
+    _SCHRIFT_HELLE_ZELLE, _SCHRIFT_DUNKLE_ZELLE = "#11111b", TINTE
+else:
+    BLAU = "#2a78d6"
+    ORANGE = "#eb6834"
+    AQUA = "#1baf7a"
+    TINTE = "#0b0b0b"
+    TINTE2 = "#52514e"
+    GEDAEMPFT = "#898781"
+    GITTER = "#e1e0d9"
+    ACHSE = "#c3c2b7"
+    FLAECHE = "#fcfcfb"
+    KARTE = "#ffffff"
+    _SEQ = ["#eef4fd", "#cde2fb", "#86b6ef", "#3987e5", "#184f95"]
+    _HELLE_ZELLE_AB = 2.0      # Zellen sind nie "hell" im Sinne von: dunkle Schrift erzwingen
+    _SCHRIFT_HELLE_ZELLE, _SCHRIFT_DUNKLE_ZELLE = TINTE, "white"
+BLAU_SEQ = LinearSegmentedColormap.from_list("blau", _SEQ)
+
+
+def zellen_schrift(anteil: float) -> str:
+    """Schriftfarbe für eine Zelle der Konfusionsmatrix (abhängig von deren Helligkeit)."""
+    if SCHEMA == "mocha":
+        return _SCHRIFT_HELLE_ZELLE if anteil > _HELLE_ZELLE_AB else _SCHRIFT_DUNKLE_ZELLE
+    return _SCHRIFT_DUNKLE_ZELLE if anteil > 0.6 else TINTE
+
+
 VERFAHREN_FARBE = {"Entscheidungsbaum": BLAU, "Random Forest": ORANGE, "Neuronales Netz": AQUA}
 
 plt.rcParams.update({
@@ -44,6 +75,8 @@ plt.rcParams.update({
     "xtick.labelcolor": TINTE2,
     "ytick.labelcolor": TINTE2,
     "text.color": TINTE,
+    "axes.titlecolor": TINTE,
+    "legend.labelcolor": TINTE2,
     "legend.frameon": False,
     "lines.linewidth": 2,
 })

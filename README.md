@@ -51,7 +51,7 @@ material/                Aufgabenstellung sowie Trainings- und Klassifizierungsd
                          Vorlesungsunterlagen liegen nur lokal, nicht im Repo
 ergebnisse/              Abbildungen, Kennzahlen, Protokolle, Vorhersagedateien
 ausarbeitung/            LaTeX-Quelle und PDF
-praesentation/           Slidev-Quelle und PDF
+praesentation/           Slidev-Quelle und PDF (Catppuccin Mocha: style.css, setup/shiki.ts)
 ```
 
 ## Reproduktion
@@ -81,7 +81,7 @@ Präsentation:
 ```sh
 cd praesentation
 npm install && npx playwright install chromium
-./kopiere_bilder.sh                           # Abbildungen aus ergebnisse/ aktualisieren
+./kopiere_bilder.sh                           # Abbildungen im Catppuccin-Mocha-Farbschema neu erzeugen (einige Minuten)
 npm run dev                                   # Präsentieren im Browser (Sprechernotizen im Presenter-Modus)
 npm run export                                # praesentation.pdf erzeugen
 ```

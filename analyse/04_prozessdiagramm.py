@@ -8,7 +8,7 @@ from pathlib import Path
 
 from matplotlib.patches import FancyBboxPatch
 
-from stil import BLAU, GEDAEMPFT, ORANGE, TINTE, TINTE2, de, plt, speichere
+from stil import KARTE, BLAU, GEDAEMPFT, ORANGE, TINTE, TINTE2, de, plt, speichere
 
 aus = Path(sys.argv[1])
 info = json.loads((aus / "d_vorhersage_info.json").read_text(encoding="utf-8"))
@@ -21,7 +21,7 @@ ax.axis("off")
 
 def kasten(x, y, titel, text, farbe=BLAU, b=2.1, h=1.15):
     ax.add_patch(FancyBboxPatch((x, y), b, h, boxstyle="round,pad=0.02,rounding_size=0.08",
-                                fc="white", ec=farbe, lw=1.8))
+                                fc=KARTE, ec=farbe, lw=1.8))
     ax.text(x + b / 2, y + h - 0.27, titel, ha="center", va="center", fontsize=9.5,
             fontweight="bold", color=TINTE)
     ax.text(x + b / 2, y + h / 2 - 0.2, text, ha="center", va="center", fontsize=8, color=TINTE2)
