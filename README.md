@@ -13,7 +13,7 @@ Gruppe: _Namen eintragen_
 | Präsentation | `praesentation/praesentation.pdf` |
 | Vorhersage (Teil d) | `ergebnisse/Klassifizierungsdaten_Vorhersage.csv` |
 | Klassifizierungsdaten mit Vorhersage | `ergebnisse/Klassifizierungsdaten_mit_Vorhersage.csv` |
-| Aufgabenstellung | `Aufgabenstellung_DataMining.pdf` |
+| Aufgabenstellung | `material/Aufgabenstellung_DataMining.pdf` |
 
 ## Ergebnis in Kürze
 
@@ -48,6 +48,7 @@ analyse/                 Python-Code
   04_prozessdiagramm.py    Prozessdiagramm zu Teil d
   betrug_vorhersage.ipynb  Teil d als ausgeführtes Notebook (Quelle der Screenshots)
 DatenDataMiningAufgabe/  Trainings- und Klassifizierungsdaten (CSV)
+material/                Aufgabenstellung (Vorlesungsunterlagen liegen nur lokal, nicht im Repo)
 ergebnisse/              Abbildungen, Kennzahlen, Protokolle, Vorhersagedateien
 ausarbeitung/            LaTeX-Quelle und PDF
 praesentation/           Slidev-Quelle und PDF

@@ -15,12 +15,8 @@ ausarbeitung/*.fls
 ausarbeitung/*.fdb_latexmk
 ausarbeitung/*.synctex.gz
 
-# Vorlesungsunterlagen (urheberrechtlich geschützt, nicht hochladen)
-0_OrganisatorischesUndPruefungsleistung.pdf
-1_EinfuehrungUndUeberblick.pdf
-4_MaschinellesLernen_Ueberblick.pdf
-5_ueberwachtesLernen_*.pdf
-6_UnueberwachtesLernen_*.pdf
-Fahrradkauf_Dataset_CSV/
+# Vorlesungsunterlagen (urheberrechtlich geschützt, nicht hochladen) - nur die Aufgabenstellung bleibt im Repo
+material/*
+!material/Aufgabenstellung_DataMining.pdf
 
 .DS_Store
