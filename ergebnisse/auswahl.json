@@ -1,6 +1,8 @@
 {
   "verfahren": "Random Forest",
-  "schwellenwert_holdout": 0.52,
-  "cv_f1": 0.26788154897494304,
-  "cv_auc": 0.7493366483839143
+  "ausgleich": false,
+  "stufe": "Schwellenwert",
+  "schwellenwert_holdout": 0.12,
+  "cv_f1": 0.27455795677799605,
+  "cv_auc": 0.7508591783019155
 }

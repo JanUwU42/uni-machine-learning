@@ -63,7 +63,11 @@ def artikel_lang(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def basis_merkmale(df: pd.DataFrame) -> pd.DataFrame:
-    """Alle Merkmale, die ohne Blick auf das Zielattribut berechnet werden können."""
+    """Alle Merkmale, die zeilenweise und ohne Blick auf das Zielattribut berechnet werden.
+
+    ALTER bleibt bei fehlendem Geburtsdatum leer (NaN); der Ersatzwert wird in der Klasse
+    Aufbereitung aus den Trainingsdaten gelernt.
+    """
     m = pd.DataFrame(index=df.index)
 
     for s in JA_NEIN:
@@ -78,7 +82,8 @@ def basis_merkmale(df: pd.DataFrame) -> pd.DataFrame:
     for k in KARTENARTEN:
         m[f"Z_CARD_ART_{k}"] = (df["Z_CARD_ART"] == k).astype(int)
 
-    # Gültigkeit "MM.JJJJ" -> Restlaufzeit in Monaten zum Stichtag
+    # Gültigkeit "MM.JJJJ" -> Restlaufzeit in Monaten zum Stichtag.
+    # Das Feld ist bei allen Zahlungsmethoden gefüllt, auch bei Rechnung und Lastschrift.
     monat = pd.to_numeric(df["Z_CARD_VALID"].str[:2], errors="coerce")
     jahr = pd.to_numeric(df["Z_CARD_VALID"].str[-4:], errors="coerce")
     m["KARTE_RESTMONATE"] = ((jahr - STICHTAG.year) * 12 + (monat - STICHTAG.month)).fillna(0)
@@ -105,7 +110,6 @@ def basis_merkmale(df: pd.DataFrame) -> pd.DataFrame:
     alter = (STICHTAG - geb).dt.days / 365.25
     m["GEBDATUM_FEHLT"] = geb_fehlt.astype(int)
     m["ALTER"] = alter.where(~geb_fehlt, np.nan)
-    m["ALTER"] = m["ALTER"].fillna(m["ALTER"].median() if (~geb_fehlt).any() else 0)
     m["MINDERJAEHRIG"] = ((alter < 18) & ~geb_fehlt).astype(int)
 
     # Kundenhistorie
@@ -188,27 +192,31 @@ class Aufbereitung(BaseEstimator, TransformerMixin):
         self.artikel_risiko = artikel_risiko
         self.glaettung = glaettung
 
-    def _basis(self, df):
+    def _basis(self, df, lernen: bool):
         m = basis_merkmale(df)
-        self.merkmale_ = list(m.columns) + (
-            ["ARTIKEL_RISIKO_MAX", "ARTIKEL_RISIKO_MITTEL"] if self.artikel_risiko else [])
+        if lernen:
+            # Ersatzwert für fehlendes Alter: Median der Trainingsdaten (nicht der neuen Daten)
+            self.alter_median_ = float(m["ALTER"].median())
+            self.merkmale_ = list(m.columns) + (
+                ["ARTIKEL_RISIKO_MAX", "ARTIKEL_RISIKO_MITTEL"] if self.artikel_risiko else [])
+        m["ALTER"] = m["ALTER"].fillna(self.alter_median_)
         return m
 
     def fit(self, df, y=None):
-        self._basis(df)
+        self._basis(df, lernen=True)
         if self.artikel_risiko:
             self.risiko_ = ArtikelRisiko(self.glaettung).fit(artikel_liste(df), y)
         return self
 
     def transform(self, df):
-        m = self._basis(df)
+        m = self._basis(df, lernen=False)
         if self.artikel_risiko:
             r = self.risiko_.transform(artikel_liste(df))
             m["ARTIKEL_RISIKO_MAX"], m["ARTIKEL_RISIKO_MITTEL"] = r[:, 0], r[:, 1]
         return m
 
     def fit_transform(self, df, y=None, **kw):
-        m = self._basis(df)
+        m = self._basis(df, lernen=True)
         if self.artikel_risiko:
             self.risiko_ = ArtikelRisiko(self.glaettung)
             r = self.risiko_.fit_transform(artikel_liste(df), y)

@@ -1,0 +1,26 @@
+Verfahren;Parameter;in_modelle_py;CV_AUC;CV_AP;CV_F1;Schwellenwert;Folds_nicht_konvergiert
+Logistische Regression;{'C': 0.001};False;0,7419143308682743;0,17976152633185563;0,26432491767288696;0,09;0
+Logistische Regression;{'C': 0.01};False;0,7474883370933683;0,18731098878512492;0,2705583756345178;0,12;0
+Logistische Regression;{'C': 0.1};False;0,7501576731805735;0,18681128127076155;0,27210526315789474;0,13;0
+Logistische Regression;{'C': 1.0};False;0,7505126852527256;0,1863381517640008;0,27436634439508756;0,13;0
+Logistische Regression;{'C': 10.0};True;0,7505418842831025;0,18627830655887023;0,2734375;0,13;0
+Random Forest;{'min_samples_leaf': 5, 'max_features': 'sqrt'};False;0,7434992808392829;0,18284056887620698;0,2736946300420688;0,13;0
+Random Forest;{'min_samples_leaf': 5, 'max_features': 0.3};False;0,7324326424764629;0,17124155192193585;0,26410783641763763;0,13;0
+Random Forest;{'min_samples_leaf': 20, 'max_features': 'sqrt'};True;0,7508591783019155;0,18265022974457468;0,27455795677799605;0,12;0
+Random Forest;{'min_samples_leaf': 20, 'max_features': 0.3};False;0,7429506114235792;0,1772732778728866;0,2659914712153518;0,14;0
+Random Forest;{'min_samples_leaf': 50, 'max_features': 'sqrt'};False;0,7492253310392565;0,17986633646610117;0,2660680529300567;0,11;0
+Random Forest;{'min_samples_leaf': 50, 'max_features': 0.3};False;0,7438482440884393;0,17623227593971935;0,26360118370134306;0,12;0
+Random Forest;{'min_samples_leaf': 100, 'max_features': 'sqrt'};False;0,7446847868079667;0,17495429901271978;0,25815838702972355;0,1;0
+Random Forest;{'min_samples_leaf': 100, 'max_features': 0.3};False;0,7404069388423775;0,17058594226558135;0,25931842385516507;0,13;0
+Neuronales Netz;{'hidden_layer_sizes': (8,), 'alpha': 0.1};False;0,7301047798654381;0,1777426133011307;0,2609853528628495;0,14;0
+Neuronales Netz;{'hidden_layer_sizes': (8,), 'alpha': 1.0};False;0,7477078681981104;0,1882682130394996;0,27713382507903056;0,13;0
+Neuronales Netz;{'hidden_layer_sizes': (8,), 'alpha': 3.0};False;0,7448740104592699;0,18572490493851782;0,271;0,11;0
+Neuronales Netz;{'hidden_layer_sizes': (8,), 'alpha': 10.0};False;0,7371151123635377;0,1693887918322244;0,2433075550267698;0,08;0
+Neuronales Netz;{'hidden_layer_sizes': (16,), 'alpha': 0.1};False;0,7180744943271067;0,16986007590709135;0,2525083612040134;0,15;0
+Neuronales Netz;{'hidden_layer_sizes': (16,), 'alpha': 1.0};True;0,7477947368969431;0,18845614817898676;0,27507855934251874;0,12;0
+Neuronales Netz;{'hidden_layer_sizes': (16,), 'alpha': 3.0};False;0,7439214316797635;0,18345665365212682;0,2717707633758675;0,1;0
+Neuronales Netz;{'hidden_layer_sizes': (16,), 'alpha': 10.0};False;0,7346221738893466;0,16605684264994347;0,24600246002460024;0,08;0
+Neuronales Netz;{'hidden_layer_sizes': (32,), 'alpha': 0.1};False;0,6939526116204984;0,14464036772285527;0,230690537084399;0,14;0
+Neuronales Netz;{'hidden_layer_sizes': (32,), 'alpha': 1.0};False;0,7459219452913411;0,18488222882654615;0,2712044668971018;0,13;0
+Neuronales Netz;{'hidden_layer_sizes': (32,), 'alpha': 3.0};False;0,7428421126404217;0,18412028047816192;0,2666365892172344;0,1;0
+Neuronales Netz;{'hidden_layer_sizes': (32,), 'alpha': 10.0};False;0,7281574705608377;0,1614779915204413;0,23462944499833832;0,07;0

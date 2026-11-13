@@ -2,7 +2,7 @@
 theme: default
 title: Betrugserkennung im Online-Handel
 info: Projekte und Fallstudien in der Wirtschaftsinformatik – Teil Data Mining
-colorSchema: dark
+colorSchema: auto
 aspectRatio: 16/9
 transition: none
 fonts:
@@ -15,7 +15,7 @@ class: text-center
 
 # Betrugserkennung im Online-Handel
 
-Vorhersage nicht bezahlter Bestellungen mit Entscheidungsbaum, Random Forest und neuronalem Netz
+Vorhersage nicht bezahlter Bestellungen mit logistischer Regression, Random Forest und neuronalem Netz
 
 <div class="mt-10 text-sm opacity-80">
 
@@ -28,7 +28,7 @@ Vorname Nachname · Vorname Nachname · Vorname Nachname
 </div>
 
 <!--
-SPRECHER 1 (Folien 1–7, ca. 8 Minuten)
+SPRECHER 1 (Folien 1–7, ca. 7 Minuten)
 
 Begrüßung, Gruppe vorstellen. Thema in einem Satz: Wir sagen vorher, welche Online-Bestellungen nicht bezahlt werden.
 TODO: Namen auf der Folie eintragen.
@@ -86,8 +86,8 @@ Kurz halten (20 Sekunden). Der Aufbau folgt den Teilaufgaben a bis d.
 </div>
 
 <!--
-Die Daten stammen aus 2005 (vermutlich DATA-MINING-CUP 2005).
-Werkzeug war frei wählbar: Wir haben Python genommen, weil sich damit die Umformung in Teil b und die Verbesserungsmaßnahme in Teil c praktisch umsetzen lassen. Alles ist als Skript reproduzierbar im Repository.
+Die Daten stammen aus 2005 (DATA-MINING-CUP 2005).
+Werkzeug war frei wählbar: Wir haben Python genommen, weil sich damit die Umformung in Teil b und die Verbesserungsmaßnahmen in Teil c praktisch umsetzen lassen. Alles ist als Skript reproduzierbar im Repository.
 -->
 
 ---
@@ -95,7 +95,7 @@ Werkzeug war frei wählbar: Wir haben Python genommen, weil sich damit die Umfor
 # Teil a: Das Zielattribut ist stark unausgewogen
 
 <div class="grid grid-cols-2 gap-8 items-center">
-<img src="/bilder/a_klassenverteilung.png" class="h-80" />
+<Bild name="a_klassenverteilung" class="h-80" />
 <div>
 
 - Nur **1.746 von 30.000** Bestellungen sind Betrug (5,8 %)
@@ -120,7 +120,7 @@ Konsequenz: Accuracy ist hier das falsche Maß. Wir schauen auf Precision, Recal
 
 # Teil a: Kein Merkmal trennt die Klassen deutlich
 
-<img src="/bilder/a_betrugsquote_merkmale.png" class="h-90 mx-auto" />
+<Bild name="a_betrugsquote_merkmale" class="h-90 mx-auto" />
 
 <div class="text-sm mt-2">
 
@@ -138,32 +138,33 @@ Außerdem aufgefallen: Fehlende Werte sind als Datum 30.12.1899 kodiert (Geburts
 
 # Teil b: Die ANUMMER-Spalten sind der Warenkorb
 
-<div class="grid grid-cols-2 gap-8 text-sm items-center">
+<div class="grid grid-cols-2 gap-8 text-sm">
 <div>
 
 **Was steckt dahinter?**
 
 Die Artikelnummern der bestellten Artikel. Eine 1:n-Beziehung (Bestellung zu Positionen), in eine Zeile gepresst.
 
-**Warum ist das ungünstig?**
-
-- Spaltenposition ist bedeutungslos: derselbe Artikel steht mal in `_01`, mal in `_03`
-- **85,6 % der Zellen sind NULL**
-- Nummern sind nominal, sehen aber wie Zahlen aus
-- 560 Ausprägungen: Gefahr von Overfitting
-- Maximal 10 Artikel, 41 Nummern mit führender Null
-
 </div>
 <div>
 
-<img src="/bilder/b_artikelnummern.png" class="w-full" />
+**Warum ist das ungünstig?**
+
+- Spaltenposition ist bedeutungslos
+- **85,6 % der Zellen sind NULL**
+- Nummern sind nominal, sehen aber wie Zahlen aus
+- 560 Ausprägungen: Gefahr von Overfitting
 
 </div>
 </div>
+
+<Bild name="b_artikelnummern" class="h-58 mx-auto mt-3" />
 
 <!--
 Links im Bild: Schon die zweite Spalte ist nur in 26 % der Zeilen belegt, die zehnte nie.
+Derselbe Artikel steht mal in Spalte 01, mal in 03. Ein Lernverfahren sieht darin zehn verschiedene Attribute.
 Ein Werkzeug würde die Nummern als Zahl einlesen und Regeln wie „Artikelnummer größer 400.000“ bilden. Das ist fachlich sinnlos.
+Außerdem: höchstens 10 Artikel möglich, 41 Nummern stehen mit führender Null in den Daten.
 -->
 
 ---
@@ -199,7 +200,7 @@ Ein Werkzeug würde die Nummern als Zahl einlesen und Regeln wie „Artikelnumme
 
 <div class="mt-4 kasten text-sm">
 
-**Ergebnis:** Warengruppe 4 ist auffällig (7,3 % statt 4,9 bis 5,8 %) und wird vom Entscheidungsbaum genutzt. Die Betrugsquote je Artikel bringt nichts (AUC 0,749 ohne, 0,747 mit): nur rund 77 Bestellungen je Artikel.
+**Ergebnis:** Warengruppe 4 ist auffällig (7,3 % statt 4,9 bis 5,8 %) und wird von den Modellen genutzt. Die Betrugsquote je Artikel bringt nichts (AUC 0,751 ohne, 0,748 mit): nur rund 77 Bestellungen je Artikel.
 
 </div>
 
@@ -223,7 +224,7 @@ Ehrlich sagen: Die Umformung ist fachlich richtig, der Gewinn für die Vorhersag
 | `TIME_BEST` | nur Uhrzeit, zyklisch kodiert |
 | `B_GEBDATUM` (Platzhalter 30.12.1899) | Alter + Kennzeichen „fehlt“ |
 | `DATUM_LBEST` | Tage seit letzter Bestellung |
-| `Z_CARD_VALID` | Restlaufzeit der Karte in Monaten |
+| `Z_CARD_VALID` | Restlaufzeit in Monaten |
 | `CHK_…`, `FAIL_…` | zusätzlich Summe der Kennzeichen |
 | `ANUMMER_01` bis `_10` | Warenkorb-Merkmale |
 | `BESTELLIDENT` | entfernt (Schlüsselspalte) |
@@ -231,10 +232,10 @@ Ehrlich sagen: Die Umformung ist fachlich richtig, der Gewinn für die Vorhersag
 </div>
 
 <!--
-SPRECHER 2 (Folien 8–14, ca. 9 Minuten)
+SPRECHER 2 (Folien 8–15, ca. 9 Minuten)
 
-Wichtig: Dieselben Schritte laufen für Trainings- und Klassifizierungsdaten. Die Schlüsselspalte darf nicht ins Modell, das stand auch im Skript.
-Für das neuronale Netz werden die Merkmale zusätzlich standardisiert.
+Wichtig: Dieselben Schritte laufen für Trainings- und Klassifizierungsdaten. Ersatzwerte (z. B. das mittlere Alter) werden nur aus den Trainingsdaten gelernt. Die Schlüsselspalte darf nicht ins Modell.
+Für logistische Regression und neuronales Netz werden die Merkmale zusätzlich standardisiert.
 -->
 
 ---
@@ -249,7 +250,7 @@ Für das neuronale Netz werden die Merkmale zusätzlich standardisiert.
 - 80 % Training: 24.000 Bestellungen
 - **20 % Test: 6.000 Bestellungen**, davon 349 Betrug
 - stratifiziert, fester Zufallsstartwert
-- Parameter und Schwellenwerte nur per Kreuzvalidierung auf den Trainingsdaten
+- Parameter, Schwellenwerte und Wahl des Verfahrens nur per Kreuzvalidierung auf den Trainingsdaten
 
 **Kennzahlen** (positiv = Betrug)
 
@@ -260,108 +261,131 @@ Für das neuronale Netz werden die Merkmale zusätzlich standardisiert.
 </div>
 <div>
 
-**Drei Verfahren**
+**Drei Verfahren aus drei Familien**
 
-| Verfahren | Einstellung |
+<div class="text-sm">
+
+| Verfahren | gewählte Parameter |
 |---|---|
-| Entscheidungsbaum | Tiefe 6, mind. 50 je Blatt |
+| Logistische Regression | lineares Modell, C = 10 |
 | Random Forest | 300 Bäume, mind. 20 je Blatt |
-| Neuronales Netz | 1 verdeckte Schicht, 16 Neuronen |
+| Neuronales Netz | 16 Neuronen, α = 1 |
 
-Drei unterschiedliche Ansätze: ein interpretierbarer Baum, ein Ensemble, ein Netz
+</div>
+
+Parameter je Verfahren aus einem kleinen Raster gewählt (höchste AUC)
 
 </div>
 </div>
 
 <!--
 Precision: Wie viele unserer Betrugsmeldungen stimmen? Recall: Wie viele der echten Betrugsfälle finden wir?
+Drei bewusst unterschiedliche Ansätze: ein lineares Modell als Messlatte, ein Ensemble aus Entscheidungsbäumen, ein neuronales Netz.
 Die Testdaten wurden nur für die Bewertung am Ende benutzt.
+Beim neuronalen Netz ist die Parameterwahl am wichtigsten: mit zu schwacher Regularisierung AUC 0,69 statt 0,75.
 -->
 
 ---
 
-# Stufe 1: Ohne Gegenmaßnahme findet kein Verfahren Betrug
+# Stufe 1: Ohne Gegenmaßnahme kein Betrug erkannt
 
-<img src="/bilder/c_konfusion_1_basis.png" class="h-80 mx-auto" />
+<Bild name="c_konfusion_1" class="h-80 mx-auto" />
 
 <div class="text-center mt-2">
 
-Alle drei Verfahren sagen 6.000-mal „nein“: **Accuracy 94,2 %, Recall 0 %**
+Alle drei Verfahren sagen praktisch immer „nein“: **Accuracy 94,2 %, Recall höchstens 1,4 %**
 
 </div>
 
 <!--
 Das ist genau das triviale Modell aus Teil a. Die Beobachtung von dort bestätigt sich vollständig.
-Die Modelle haben schon etwas gelernt, aber keine Bestellung kommt über 50 % Betrugswahrscheinlichkeit.
+Die Modelle haben schon etwas gelernt, aber fast keine Bestellung kommt über 50 % Betrugswahrscheinlichkeit.
 -->
 
 ---
 
-# Verbesserung: zwei Maßnahmen
+# Verbesserung: zwei Ansatzpunkte
 
 <div class="grid grid-cols-2 gap-10">
 <div>
 
-### 1. Klassen beim Training ausgleichen
+### A. Schwellenwert anpassen
 
-- **Baum und Random Forest:** Klassengewichte. Ein Betrugsfall zählt rund 16-mal so viel.
-- **Neuronales Netz:** Oversampling. Betrugsfälle werden vervielfacht.
-- Nur im Trainingsanteil, Testdaten bleiben unverändert
+- Modell bleibt unverändert
+- „Betrug“ nicht erst ab 50 %, sondern ab der Schwelle mit dem besten F1-Score
+- bestimmt per 5-facher Kreuzvalidierung auf den Trainingsdaten
 
 </div>
 <div>
 
-### 2. Schwellenwert anpassen
+### B. Klassen beim Training ausgleichen
 
-- Statt fest 0,5: Schwelle mit dem besten F1-Score
-- bestimmt per 5-facher Kreuzvalidierung auf den Trainingsdaten
-- Idee aus der Vorlesung: nicht pauschal bei 50 % abschneiden
+- **Regression und Random Forest:** Klassengewichte. Ein Betrugsfall zählt rund 16-mal so viel.
+- **Neuronales Netz:** Oversampling, nur im Trainingsanteil
 
 </div>
 </div>
 
-<div class="mt-6 text-sm opacity-80">
+<div class="mt-6 kasten text-sm">
 
-Ebenfalls getestet beim neuronalen Netz: SMOTE und Undersampling. Beide nicht besser als einfaches Oversampling.
+Wir testen **A allein** (Stufe 2), **B allein** (Stufe 3) und **beides zusammen** (Stufe 4). Beim neuronalen Netz zusätzlich SMOTE und Undersampling verglichen: beide etwas schlechter als einfaches Oversampling (AUC 0,740 und 0,739 statt 0,744).
 
 </div>
 
 <!--
 Das beantwortet die Frage „Was können Sie zur Verbesserung tun?“ und wir haben es auch praktisch umgesetzt.
+A ändert nur die Entscheidungsregel, B ändert das Training.
 -->
 
 ---
 
-# Stufe 2: Mit Ausgleich werden 44 bis 67 % erkannt
+# Stufe 2: Der Schwellenwert allein genügt
 
-<img src="/bilder/c_konfusion_2_ausgleich.png" class="h-80 mx-auto" />
+<Bild name="c_konfusion_2" class="h-80 mx-auto" />
 
 <div class="text-center mt-2">
 
-Aber viele Fehlalarme, und die Accuracy **sinkt** auf 72 bis 85 %, obwohl die Modelle nützlicher sind
+Schwellen 0,12 bis 0,13 statt 0,5: **35 bis 40 % der Betrugsfälle erkannt, Precision rund 20 %**
 
 </div>
 
 <!--
-Beispiel neuronales Netz: 1.796 Meldungen, davon 235 echter Betrug.
-Die Accuracy liegt jetzt unter den 94,2 % des trivialen Modells. Das zeigt noch einmal, dass Accuracy hier das falsche Maß ist.
+Dieselben Modelle wie in Stufe 1, nur die Schwelle ist anders.
+Random Forest: 679 Meldungen, davon 140 echter Betrug.
 -->
 
 ---
 
-# Stufe 3: Angepasster Schwellenwert senkt die Fehlalarme
+# Stufe 3: Ausgleich allein überschießt
 
-<img src="/bilder/c_konfusion_3_schwellenwert.png" class="h-80 mx-auto" />
+<Bild name="c_konfusion_3" class="h-80 mx-auto" />
 
 <div class="text-center mt-2">
 
-Die drei Verfahren liegen eng beieinander: **Precision 19 bis 21 %, Recall 35 bis 41 %**
+Recall 44 bis 73 %, aber sehr viele Fehlalarme. Die Accuracy **sinkt** auf 66 bis 85 %, obwohl die Modelle nützlicher sind als in Stufe 1
 
 </div>
 
 <!--
-Schwellenwerte: Baum 0,70, Random Forest 0,52, Netz 0,68.
-Der F1-Score steigt bei allen dreien gegenüber Stufe 2.
+Beispiel logistische Regression: 2.195 Meldungen, davon 253 echter Betrug.
+Die Accuracy liegt jetzt weit unter den 94,2 % des trivialen Modells. Das zeigt noch einmal, dass Accuracy hier das falsche Maß ist.
+-->
+
+---
+
+# Stufe 4: Ausgleich und Schwellenwert zusammen
+
+<Bild name="c_konfusion_4" class="h-80 mx-auto" />
+
+<div class="text-center mt-2">
+
+Precision 19 bis 21 %, Recall 34 bis 42 %: **praktisch dasselbe Ergebnis wie Stufe 2**
+
+</div>
+
+<!--
+Schwellenwerte jetzt 0,52 bis 0,68, also nach oben verschoben.
+Kernaussage für die nächste Folie: Stufe 4 ist nicht besser als Stufe 2.
 -->
 
 ---
@@ -371,17 +395,19 @@ Der F1-Score steigt bei allen dreien gegenüber Stufe 2.
 <div class="grid grid-cols-2 gap-8 items-center">
 <div>
 
-- **Die Beobachtung aus a) war entscheidend:** ohne Ausgleich nutzlos trotz 94 % Accuracy
-- **Nützlich, aber nicht perfekt:** Der Random Forest markiert 12,6 % der Bestellungen und findet darin 41 % der Betrugsfälle (Lift 3,3)
-- Vier von fünf Meldungen sind Fehlalarme
-- **Die Grenze liegt in den Daten:** drei sehr verschiedene Verfahren, fast gleiche Trennschärfe (AUC 0,71 bis 0,75)
-- Kein Overfitting: Kreuzvalidierung und Test stimmen überein
+- **Die Beobachtung aus a) war entscheidend:** ohne Gegenmaßnahme nutzlos trotz 94 % Accuracy
+- **Der Schwellenwert ist der Hebel, nicht der Ausgleich:** Der Ausgleich verschiebt nur alle Wahrscheinlichkeiten nach oben, die Trennschärfe bleibt gleich
+- **Nützlich, aber nicht perfekt:** Der Random Forest markiert 11,3 % der Bestellungen und findet darin 40 % der Betrugsfälle (Lift 3,5). Vier von fünf Meldungen sind Fehlalarme
+- **Die Grenze liegt in den Daten:** drei verschiedene Verfahren, gleiche Trennschärfe (AUC 0,74)
 
 </div>
-<img src="/bilder/c_precision_recall.png" class="w-full" />
+<Bild name="c_precision_recall" class="w-full" />
 </div>
 
 <!--
+Das zweite Ergebnis hatten wir so nicht erwartet: Die Modelle der Stufe 1 ordnen die Bestellungen schon richtig nach Risiko. Der Klassenausgleich ist bei diesen Daten möglich, aber nicht nötig.
+Im Bild liegen alle sechs Kurven (drei Verfahren, mit und ohne Ausgleich) fast aufeinander.
+Kein Overfitting: Kreuzvalidierung und Test stimmen überein (F1 0,275 und 0,272).
 Fachliche Konsequenz: Markierte Bestellungen nicht ablehnen, sondern nur sichere Zahlungsarten anbieten oder manuell prüfen. Dann ist ein Fehlalarm billig.
 Der wirtschaftlich beste Schwellenwert hängt von den Kosten ab, die in der Aufgabe nicht angegeben sind. Deshalb F1 als neutrales Kriterium.
 
@@ -392,52 +418,49 @@ Der wirtschaftlich beste Schwellenwert hängt von den Kosten ab, die in der Aufg
 
 # Was nutzen die Modelle?
 
-<div class="grid grid-cols-5 gap-6 items-center">
-<div class="col-span-3">
-<img src="/bilder/c_entscheidungsbaum.png" class="w-full" />
-</div>
-<div class="col-span-2">
-<img src="/bilder/c_merkmalswichtigkeit.png" class="w-full" />
-</div>
-</div>
+<Bild name="c_merkmale" class="h-84 mx-auto" />
 
 <div class="text-sm mt-3">
 
-Der Baum fragt zuerst nach Neukunde, dann nach E-Mail, Prüfkennzeichen und bisherigem Bestellwert. Das passt zur Analyse aus Teil a.
+Neukunde erhöht das Risiko am stärksten, E-Mail und Telefonnummer senken es. Das passt zur Analyse aus Teil a.
 
 </div>
 
 <!--
-SPRECHER 3 (Folien 15–20, ca. 7 Minuten)
+SPRECHER 3 (Folien 16–22, ca. 7 Minuten)
 
-Hinweis zum rechten Bild: Das Wichtigkeitsmaß des Random Forest bevorzugt stetige Merkmale mit vielen Werten, die Reihenfolge ist nur eine grobe Orientierung.
-WG_4_ANZ im Baum ist ein Merkmal aus unserer Umformung der Artikelnummern.
+Links die logistische Regression: Die Koeffizienten lassen sich direkt lesen, orange erhöht das Risiko, blau senkt es.
+Rechts der Random Forest. Hinweis: Dieses Wichtigkeitsmaß bevorzugt stetige Merkmale mit vielen Werten, die Reihenfolge ist nur eine grobe Orientierung.
+WG_4_ANZ und WG_2_ANZ sind Merkmale aus unserer Umformung der Artikelnummern.
 -->
 
 ---
 
 # Teil d: Wir wählen den Random Forest
 
-| Kreuzvalidierung (Training) | AUC | F1 |
-|---|---:|---:|
-| Entscheidungsbaum | 0,717 | 0,233 |
-| **Random Forest** | **0,749** | **0,268** |
-| Neuronales Netz | 0,744 | 0,268 |
+| Kreuzvalidierung (Training) | F1 nur Schwelle | AUC | F1 Ausgleich + Schwelle | AUC |
+|---|---:|---:|---:|---:|
+| Logistische Regression | 0,273 | 0,751 | 0,268 | 0,749 |
+| **Random Forest** | **0,275** | **0,751** | 0,268 | 0,749 |
+| Neuronales Netz | 0,275 | 0,748 | 0,273 | 0,744 |
 
-- **Beste Trennschärfe** und gemeinsam bester F1-Score
-- **Robust:** schon ohne Schwellenwert-Anpassung ausgewogen, Schwelle 0,52 nahe am Standard
-- **Einfach:** keine Skalierung, kein Oversampling, Klassengewichte direkt unterstützt
-- Das Netz ist auf den Testdaten minimal besser (F1 0,263 statt 0,260): Zufallsbereich
+- **F1 praktisch gleich:** Unterschiede kleiner als die Schwankung durch den Zufallsstartwert
+- **Regel:** unter den gleichwertigen Varianten entscheidet die AUC
+- **Stabil und einfach:** hängt am wenigsten vom Startwert ab, keine Skalierung, kein Resampling
+- **Verbesserungsmaßnahme aus c):** der angepasste Schwellenwert
 
 <!--
 Wichtig: Die Wahl wurde anhand der Kreuzvalidierung getroffen, nicht anhand der Testdaten. Sonst würden wir uns das Verfahren aussuchen, das zufällig auf diesen 6.000 Bestellungen am besten aussieht.
+Über fünf Startwerte schwankt F1 beim Random Forest zwischen 0,275 und 0,277, beim Netz zwischen 0,273 und 0,276.
+Auf den Testdaten ist dieselbe Variante ebenfalls die beste (F1 0,272). Das bestätigt die Wahl, war aber nicht ihr Grund.
+Ohne Klassengewichte ist der Score außerdem eine echte Schätzung der Betrugswahrscheinlichkeit.
 -->
 
 ---
 
 # Teil d: Der Prozess
 
-<img src="/bilder/d_prozess.png" class="h-80 mx-auto" />
+<Bild name="d_prozess" class="h-80 mx-auto" />
 
 <div class="text-center text-sm mt-2">
 
@@ -447,7 +470,7 @@ Endgültiges Training auf allen 30.000 Trainingsdaten, inklusive Verbesserungsma
 
 <!--
 Oben das Training, unten die Anwendung. Die Aufbereitung ist in beiden Zeilen identisch.
-Der Schwellenwert wird wieder per Kreuzvalidierung bestimmt und ergibt erneut 0,52.
+Der Schwellenwert wird wieder per Kreuzvalidierung bestimmt und ergibt erneut 0,12.
 -->
 
 ---
@@ -455,24 +478,30 @@ Der Schwellenwert wird wieder per Kreuzvalidierung bestimmt und ergibt erneut 0,
 # Teil d: Umsetzung – Schwellenwert bestimmen
 
 ```python
-modell = baue_modell("Random Forest", ausgleich=True)   # class_weight="balanced_subsample"
+modell = baue_modell("Random Forest", ausgleich=False)
 
 cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
 p_oof = cross_val_predict(modell, X, y, cv=cv, method="predict_proba")[:, 1]
-kandidaten = np.round(np.arange(0.05, 0.951, 0.01), 2)
+kandidaten = np.round(np.arange(0.01, 0.951, 0.01), 2)
 f1 = [f1_score(y, p_oof >= s) for s in kandidaten]
 schwelle = float(kandidaten[int(np.argmax(f1))])
 ```
 
 ```text
-Schwellenwert: 0.52   F1 = 0.263
-Kreuzvalidierung: TP=727  FP=3055  FN=1019  TN=25199
-Precision = 19.2%   Recall = 41.6%   Accuracy = 86.4%
+Schwellenwert: 0.12   F1 = 0.272
+Kreuzvalidierung: TP=699  FP=2693  FN=1047  TN=25561
+Precision = 20.6%   Recall = 40.0%   Accuracy = 87.5%
 ```
 
+<div class="text-sm mt-4">
+
+Jede Trainingsbestellung erhält ihre Betrugswahrscheinlichkeit von einem Modell, das sie nicht gesehen hat.
+
+</div>
+
 <!--
-Code und Ausgabe aus dem Notebook analyse/betrug_vorhersage.ipynb.
-Jede Trainingsbestellung bekommt in der Kreuzvalidierung einen Score von einem Modell, das sie nicht gesehen hat. Schwelle mit dem besten F1: 0,52.
+Code und Ausgabe aus dem Notebook analyse/betrug_vorhersage.ipynb. Screenshots davon stehen im Anhang der Ausarbeitung.
+Schwelle mit dem besten F1: 0,12. Anschaulich: markiert wird, was das Modell für mindestens doppelt so riskant hält wie den Durchschnitt von 5,8 %.
 -->
 
 ---
@@ -490,13 +519,13 @@ vorhersage.to_csv("../ergebnisse/Klassifizierungsdaten_Vorhersage.csv", sep=";",
 
 ```text
 TARGET_BETRUG            BESTELLIDENT;TARGET_BETRUG;BETRUG_SCORE
-nein    17522            2;nein;0,1993
-ja       2478            7;nein;0,3853
-Anteil 'ja': 12.39%      11;ja;0,6073
+nein    17754            2;nein;0,0263
+ja       2246            7;nein;0,0826
+Anteil 'ja': 11.23%      11;ja;0,1298
 ```
 
 <!--
-Training auf allen 30.000 Trainingsdaten, dann Vorhersage für die 20.000 neuen Bestellungen. 2.478-mal „ja“.
+Training auf allen 30.000 Trainingsdaten, dann Vorhersage für die 20.000 neuen Bestellungen. 2.246-mal „ja“.
 Rechts in der Ausgabe die ersten Zeilen der Ergebnisdatei.
 Falls gewünscht, kann das Notebook live gezeigt werden.
 -->
@@ -510,8 +539,8 @@ Falls gewünscht, kann das Notebook live gezeigt werden.
 
 Von 20.000 neuen Bestellungen:
 
-- **2.478 „ja“** (12,4 %)
-- 17.522 „nein“ (87,6 %)
+- **2.246 „ja“** (11,2 %)
+- 17.754 „nein“ (88,8 %)
 
 **Erwartung laut Testdaten**
 
@@ -521,12 +550,12 @@ Von 20.000 neuen Bestellungen:
 **Abgabe:** `Klassifizierungsdaten_Vorhersage.csv` mit BESTELLIDENT, TARGET_BETRUG und Score
 
 </div>
-<img src="/bilder/d_score_verteilung.png" class="w-full" />
+<Bild name="d_score_verteilung" class="w-full" />
 </div>
 
 <!--
-Der Anteil von 12,4 % liegt bewusst über der Betrugsquote von 5,8 %: Wir nehmen Fehlalarme in Kauf, um mehr Betrug zu finden.
-Der Score ist eine Rangfolge, keine echte Wahrscheinlichkeit. Der Händler kann damit priorisieren.
+Der Anteil von 11,2 % liegt bewusst über der Betrugsquote von 5,8 %: Wir nehmen Fehlalarme in Kauf, um mehr Betrug zu finden.
+Der Score ist die geschätzte Betrugswahrscheinlichkeit. Der Händler kann damit nach Risiko priorisieren.
 -->
 
 ---
@@ -535,12 +564,12 @@ Der Score ist eine Rangfolge, keine echte Wahrscheinlichkeit. Der Händler kann 
 
 - **a)** Nur 5,8 % Betrug: Accuracy ist unbrauchbar, Verfahren sagen sonst immer „nein“
 - **b)** ANUMMER-Spalten sind ein breit abgelegter Warenkorb. Umgeformt in lange Form und Warenkorb-Merkmale, Zusatznutzen klein
-- **c)** Ohne Gegenmaßnahme 0 % Recall. Mit Klassenausgleich und Schwellenwert 35 bis 41 % Recall bei 19 bis 21 % Precision
-- **d)** Random Forest gewählt, 2.478 von 20.000 Bestellungen als Betrug markiert
+- **c)** Ohne Gegenmaßnahme praktisch 0 % Recall. Mit angepasstem Schwellenwert 35 bis 40 % Recall bei rund 20 % Precision. Klassenausgleich bringt darüber hinaus nichts
+- **d)** Random Forest mit Schwellenwert 0,12 gewählt, 2.246 von 20.000 Bestellungen als Betrug markiert
 
 <div class="mt-6 kasten">
 
-**Einsatz als Vorfilter:** Ein Achtel der Bestellungen enthält rund 40 % der Betrugsfälle. Für diese nur sichere Zahlungsarten anbieten oder manuell prüfen.
+**Einsatz als Vorfilter:** Ein Neuntel der Bestellungen enthält rund 40 % der Betrugsfälle. Für diese nur sichere Zahlungsarten anbieten oder manuell prüfen.
 
 </div>
 
@@ -567,8 +596,10 @@ Code, Ergebnisdateien und Ausarbeitung liegen im GitHub-Repository
 
 <!--
 Mögliche Fragen:
-- Warum Python statt KNIME? Werkzeug war frei; Umformung und Ausgleich ließen sich so sauber umsetzen und reproduzieren.
+- Warum Python statt KNIME? Werkzeug war frei; Umformung und Verbesserungsmaßnahmen ließen sich so sauber umsetzen und reproduzieren.
 - Warum F1 für den Schwellenwert? Keine Kostenangaben in der Aufgabe.
-- Warum nur 19 % Precision? Die Attribute enthalten wenig Signal; drei Verfahren kommen auf dieselbe Grenze.
+- Warum nur 20 % Precision? Die Attribute enthalten wenig Signal; drei Verfahren kommen auf dieselbe Grenze.
+- Warum kein Entscheidungsbaum? Der Random Forest besteht aus 300 Entscheidungsbäumen; ein einzelner Baum als Beispiel ist in der Ausarbeitung abgebildet.
+- Warum hilft der Klassenausgleich nicht? Er ändert die Rangfolge der Bestellungen kaum, nur die Höhe der Wahrscheinlichkeiten. Dasselbe erreicht der Schwellenwert.
 - Was ist class_weight? Fehler bei Betrugsfällen werden beim Training rund 16-fach gewichtet.
 -->

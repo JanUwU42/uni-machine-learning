@@ -1,0 +1,22 @@
+1) Geladen: 30000 Trainingsdaten (1746 Betrug), 20000 Klassifizierungsdaten
+2) Verfahren: Random Forest ohne Klassenausgleich, Schwellenwert wird angepasst
+   Pipeline: aufbereitung -> modell
+3) Schwellenwert (max. F1 in der Kreuzvalidierung): 0.12 (F1 = 0.272)
+4) Modell auf allen Trainingsdaten trainiert
+5) Vorhersage gespeichert: Klassifizierungsdaten_Vorhersage.csv
+   ja: 2246 (11.23%) | nein: 17754 (88.77%)
+   Zum Vergleich: In der Kreuzvalidierung wurden 11.31% als 'ja' markiert,
+   tatsächliche Betrugsquote der Trainingsdaten: 5.82%
+
+Erste Zeilen der Ergebnisdatei:
+BESTELLIDENT TARGET_BETRUG  BETRUG_SCORE
+           2          nein        0.0263
+           7          nein        0.0826
+          11            ja        0.1298
+          16          nein        0.0433
+          19          nein        0.0861
+          20          nein        0.0937
+          21          nein        0.0911
+          23          nein        0.0540
+          24          nein        0.0735
+          26          nein        0.0711

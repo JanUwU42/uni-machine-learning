@@ -1,0 +1,61 @@
+=== 1) Parameterwahl (5-fache Kreuzvalidierung auf 24.000 Trainingszeilen) ===
+  Logistische Regression: {'C': 0.001} -> AUC 0.7419
+  Logistische Regression: {'C': 0.01} -> AUC 0.7475
+  Logistische Regression: {'C': 0.1} -> AUC 0.7502
+  Logistische Regression: {'C': 1.0} -> AUC 0.7505
+  Logistische Regression: {'C': 10.0} -> AUC 0.7505
+  Random Forest: {'min_samples_leaf': 5, 'max_features': 'sqrt'} -> AUC 0.7435
+  Random Forest: {'min_samples_leaf': 5, 'max_features': 0.3} -> AUC 0.7324
+  Random Forest: {'min_samples_leaf': 20, 'max_features': 'sqrt'} -> AUC 0.7509
+  Random Forest: {'min_samples_leaf': 20, 'max_features': 0.3} -> AUC 0.7430
+  Random Forest: {'min_samples_leaf': 50, 'max_features': 'sqrt'} -> AUC 0.7492
+  Random Forest: {'min_samples_leaf': 50, 'max_features': 0.3} -> AUC 0.7438
+  Random Forest: {'min_samples_leaf': 100, 'max_features': 'sqrt'} -> AUC 0.7447
+  Random Forest: {'min_samples_leaf': 100, 'max_features': 0.3} -> AUC 0.7404
+  Neuronales Netz: {'hidden_layer_sizes': (8,), 'alpha': 0.1} -> AUC 0.7301
+  Neuronales Netz: {'hidden_layer_sizes': (8,), 'alpha': 1.0} -> AUC 0.7477
+  Neuronales Netz: {'hidden_layer_sizes': (8,), 'alpha': 3.0} -> AUC 0.7449
+  Neuronales Netz: {'hidden_layer_sizes': (8,), 'alpha': 10.0} -> AUC 0.7371
+  Neuronales Netz: {'hidden_layer_sizes': (16,), 'alpha': 0.1} -> AUC 0.7181
+  Neuronales Netz: {'hidden_layer_sizes': (16,), 'alpha': 1.0} -> AUC 0.7478
+  Neuronales Netz: {'hidden_layer_sizes': (16,), 'alpha': 3.0} -> AUC 0.7439
+  Neuronales Netz: {'hidden_layer_sizes': (16,), 'alpha': 10.0} -> AUC 0.7346
+  Neuronales Netz: {'hidden_layer_sizes': (32,), 'alpha': 0.1} -> AUC 0.6940
+  Neuronales Netz: {'hidden_layer_sizes': (32,), 'alpha': 1.0} -> AUC 0.7459
+  Neuronales Netz: {'hidden_layer_sizes': (32,), 'alpha': 3.0} -> AUC 0.7428
+  Neuronales Netz: {'hidden_layer_sizes': (32,), 'alpha': 10.0} -> AUC 0.7282
+
+Beste Parameter je Verfahren (höchste AUC):
+  Logistische Regression: {'C': 10.0}  AUC 0.7505 (Spanne im Raster 0.7419 bis 0.7505) | in modelle.py eingetragen: ja
+  Random Forest: {'min_samples_leaf': 20, 'max_features': 'sqrt'}  AUC 0.7509 (Spanne im Raster 0.7324 bis 0.7509) | in modelle.py eingetragen: ja
+  Neuronales Netz: {'hidden_layer_sizes': (16,), 'alpha': 1.0}  AUC 0.7478 (Spanne im Raster 0.6940 bis 0.7478) | in modelle.py eingetragen: ja
+
+=== 2) Neuronales Netz: Varianten des Klassenausgleichs (jeweils mit eigenem alpha) ===
+  oversampling, alpha 1.0: AUC 0.7215
+  oversampling, alpha 3.0: AUC 0.7443
+  oversampling, alpha 10.0: AUC 0.7444
+  oversampling, alpha 30.0: AUC 0.7393
+  smote, alpha 1.0: AUC 0.7028
+  smote, alpha 3.0: AUC 0.7307
+  smote, alpha 10.0: AUC 0.7395
+  smote, alpha 30.0: AUC 0.7347
+  undersampling, alpha 1.0: AUC 0.7115
+  undersampling, alpha 3.0: AUC 0.7381
+  undersampling, alpha 10.0: AUC 0.7387
+  undersampling, alpha 30.0: AUC 0.7350
+
+Bestes alpha je Variante (höchste AUC):
+      Variante  alpha  in_modelle_py  CV_AUC  CV_AP  CV_F1  Schwellenwert  Folds_nicht_konvergiert
+ohne Ausgleich    1.0           True  0.7478 0.1885 0.2751           0.12                        0
+  oversampling   10.0           True  0.7444 0.1847 0.2728           0.65                        0
+         smote   10.0          False  0.7395 0.1844 0.2670           0.68                        0
+ undersampling   10.0          False  0.7387 0.1749 0.2590           0.65                        0
+
+=== 3) Einfluss des Zufallsstartwerts (5 Startwerte) ===
+                           CV_AUC           CV_F1        
+                              min     max     min     max
+Verfahren       Ausgleich                                
+Random Forest   ohne       0.7503  0.7518  0.2749  0.2768
+                mit        0.7487  0.7499  0.2649  0.2688
+Neuronales Netz ohne       0.7462  0.7483  0.2725  0.2764
+                mit        0.7434  0.7447  0.2657  0.2740

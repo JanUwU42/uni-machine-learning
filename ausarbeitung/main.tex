@@ -43,7 +43,7 @@
 \vspace{1.5cm}
 {\LARGE\bfseries\sffamily Betrugserkennung im Online-Handel\par}
 \vspace{0.4cm}
-{\Large\sffamily Vorhersage nicht bezahlter Bestellungen mit\\Entscheidungsbaum, Random Forest und neuronalem Netz\par}
+{\Large\sffamily Vorhersage nicht bezahlter Bestellungen mit\\logistischer Regression, Random Forest und neuronalem Netz\par}
 \vspace{3cm}
 {\large vorgelegt von\par\medskip\gruppe\par}
 \vfill
@@ -73,8 +73,9 @@ Anwendung auf neue Daten (Teilaufgabe d).
 Bibliotheken pandas, scikit-learn~\cite{sklearn} und imbalanced-learn~\cite{imblearn} verwendet.
 Der gesamte Ablauf liegt als Skripte im Ordner \texttt{analyse/} vor und ist mit festem
 Zufallsstartwert reproduzierbar: \texttt{01\_exploration.py} (Teile a und b),
-\texttt{02\_training.py} (Teil c), \texttt{03\_vorhersage.py} (Teil d) sowie das Notebook
-\texttt{betrug\_vorhersage.ipynb}, das den Prozess aus Teil d Schritt für Schritt zeigt.
+\texttt{02\_parameterwahl.py} und \texttt{03\_training.py} (Teil c), \texttt{04\_vorhersage.py}
+(Teil d) sowie das Notebook \texttt{betrug\_vorhersage.ipynb}, das den Prozess aus Teil d Schritt für
+Schritt zeigt. Das Skript \texttt{ausfuehren.sh} startet den gesamten Ablauf.
 Alle Zahlen und Abbildungen in diesem Dokument stammen aus diesen Läufen (Ordner \texttt{ergebnisse/}).
 
 % ===========================================================================
@@ -204,11 +205,12 @@ Wir haben die Daten umgeformt. Die Funktionen dazu heißen \texttt{artikel\_list
   selbst berechnet.
 \end{enumerate}
 
-\textbf{Ergebnis:} Die Warengruppen-Merkmale werden von den Modellen genutzt (\attr{WG_4_ANZ} erscheint
-in der dritten Ebene des Entscheidungsbaums, Abbildung~\ref{fig:baum}). Die Betrugsquote je Artikel
-brachte dagegen keinen Gewinn: Die Trennschärfe (AUC, 5-fache Kreuzvalidierung) veränderte sich bei
-allen drei Verfahren nur in der dritten Nachkommastelle und eher nach unten (Random Forest 0,749 ohne
-gegenüber 0,747 mit). Mit rund 77 Bestellungen und damit vier bis fünf Betrugsfällen je Artikel ist
+\textbf{Ergebnis:} Die Warengruppen-Merkmale werden von den Modellen genutzt: \attr{WG_4_ANZ} gehört
+bei logistischer Regression und Random Forest zu den 15 wichtigsten Merkmalen
+(Abbildung~\ref{fig:wichtig}) und erscheint in der dritten Ebene des Beispielbaums
+(Abbildung~\ref{fig:baum}). Die Betrugsquote je Artikel brachte dagegen keinen Gewinn: Die
+Trennschärfe (AUC, 5-fache Kreuzvalidierung) veränderte sich bei allen drei Verfahren nur in der
+dritten Nachkommastelle und eher nach unten (Random Forest 0,751 ohne gegenüber 0,748 mit). Mit rund 77 Bestellungen und damit vier bis fünf Betrugsfällen je Artikel ist
 die Quote eines einzelnen Artikels zu unsicher. Sie wird im endgültigen Modell deshalb nicht verwendet.
 
 % ===========================================================================
@@ -224,18 +226,20 @@ identisch angewendet. Aus den 43 Rohspalten entstehen 61 numerische Merkmale:
 \item \textbf{Uhrzeit:} Aus \attr{TIME_BEST} wird nur die Uhrzeit verwendet, zusätzlich zyklisch
   kodiert (Sinus/Kosinus), damit 23~Uhr und 0~Uhr benachbart sind.
 \item \textbf{Geburtsdatum:} Alter in Jahren; bei Platzhalter ein Kennzeichen \enquote{fehlt} und
-  als Ersatzwert der Median.
+  als Ersatzwert der Median der Trainingsdaten.
 \item \textbf{Kundenhistorie:} Tage seit der letzten Bestellung (0, wenn keine vorhanden),
   Anzahl und Wert früherer Bestellungen, Mahnstufen.
-\item \textbf{Karte:} Restlaufzeit der Karte in Monaten aus \attr{Z_CARD_VALID}.
-\item \textbf{Abgeleitet:} Bestellwert je Artikel, Summe der sechs \attr{CHK_}- und der sechs
-  \attr{FAIL_}-Kennzeichen, Warenkorb-Merkmale aus Abschnitt~3.
+\item \textbf{Gültigkeit:} Restlaufzeit in Monaten aus \attr{Z_CARD_VALID}. Das Feld ist entgegen der
+  Beschreibung bei allen Zahlungsmethoden gefüllt, auch bei Rechnung und Lastschrift.
+\item \textbf{Abgeleitet:} Bestellwert je Artikel, Summe der sechs \attr{CHK_}-Kennzeichen, Summe der
+  sechs \attr{FAIL_}-Kennzeichen, Warenkorb-Merkmale aus Abschnitt~3.
 \item \textbf{Entfernt:} \attr{BESTELLIDENT} (Schlüssel) und die rohen \attr{ANUMMER}-Spalten.
 \end{itemize}
 
 Da die Daten kein Bestelldatum enthalten, werden Alter und Zeitabstände zu einem festen Stichtag
-(01.03.2005, kurz nach der jüngsten \enquote{letzten Bestellung}) berechnet. Für das neuronale Netz
-werden alle Merkmale zusätzlich standardisiert (Mittelwert 0, Standardabweichung 1).
+(01.03.2005, kurz nach der jüngsten \enquote{letzten Bestellung} vom 19.01.2005) berechnet. Für die
+logistische Regression und das neuronale Netz werden alle Merkmale zusätzlich standardisiert
+(Mittelwert 0, Standardabweichung 1).
 
 % ===========================================================================
 \section{Teilaufgabe c: Training mit drei Verfahren}
@@ -249,19 +253,43 @@ Betrug). Alle Entscheidungen (Parameter, Schwellenwerte, Wahl des besten Verfahr
 ausschließlich per 5-facher Kreuzvalidierung auf diesen 24.000 Bestellungen getroffen; die Testdaten
 dienen nur der abschließenden Bewertung.
 
-\paragraph{Verfahren.} Wir haben drei Verfahren aus der Vorlesung gewählt, die sich für eine binäre
-Klassifikation mit gemischten Attributen eignen und sich im Ansatz deutlich unterscheiden:
+\paragraph{Verfahren.} Wir haben drei Verfahren gewählt, die sich für eine binäre Klassifikation mit
+gemischten Attributen eignen und aus drei verschiedenen Verfahrensfamilien stammen:
 
 \begin{itemize}
-\item \textbf{Entscheidungsbaum:} ein einzelner, gut interpretierbarer Baum. Maximale Tiefe 6 und
-  mindestens 50 Bestellungen je Blatt begrenzen die Baumgröße und damit das Overfitting.
-\item \textbf{Random Forest}~\cite{breiman}: 300 Bäume, die jeweils auf einer Bootstrap-Stichprobe und
-  mit zufälliger Attributauswahl trainiert werden; mindestens 20 Bestellungen je Blatt. Die
-  Vorhersage ist der Mittelwert über alle Bäume.
-\item \textbf{Neuronales Netz:} ein Multi-Layer-Perceptron mit einer verdeckten Schicht aus 16
-  Neuronen (Aktivierungsfunktion ReLU), trainiert mit Backpropagation über 60 Epochen und mit
-  starker Regularisierung (L2-Parameter 3,0).
+\item \textbf{Logistische Regression:} ein lineares Modell. Jedes Merkmal erhält ein Gewicht; die
+  gewichtete Summe wird in eine Wahrscheinlichkeit zwischen 0 und 1 umgerechnet. Das Verfahren ist
+  einfach, schnell und gut interpretierbar und dient zugleich als Messlatte für die beiden
+  aufwendigeren Verfahren.
+\item \textbf{Random Forest}~\cite{breiman}: ein Ensemble aus 300 Entscheidungsbäumen, die jeweils auf
+  einer Bootstrap-Stichprobe und mit zufälliger Attributauswahl trainiert werden. Die Vorhersage ist
+  der Mittelwert über alle Bäume. Das gleicht die Neigung einzelner Bäume zum Overfitting aus.
+\item \textbf{Neuronales Netz:} ein Multi-Layer-Perceptron mit einer verdeckten Schicht
+  (Aktivierungsfunktion ReLU), trainiert mit Backpropagation, bis sich der Trainingsfehler nicht mehr
+  verbessert.
 \end{itemize}
+
+\paragraph{Parameterwahl.} Für jedes Verfahren wurde ein kleines Parameterraster per Kreuzvalidierung
+verglichen (\texttt{02\_parameterwahl.py}); Kriterium war die AUC, weil sie nicht vom Schwellenwert
+abhängt. Tabelle~\ref{tab:parameter} zeigt das Ergebnis. Die Wahl der Parameter ist beim neuronalen
+Netz am wichtigsten: Mit zu schwacher Regularisierung fällt es deutlich ab (AUC 0,69 statt 0,75).
+
+\begin{table}[ht]
+\centering\small
+\caption{Parameterwahl per 5-facher Kreuzvalidierung auf den 24.000 Trainingsbestellungen}
+\label{tab:parameter}
+\begin{tabular}{llll}
+\toprule
+Verfahren & verglichene Werte & gewählt & AUC im Raster\\
+\midrule
+Logistische Regression & Regularisierung $C$: 0,001 bis 10 & $C=10$ & 0,742 bis 0,751\\
+Random Forest & min. Bestellungen je Blatt: 5, 20, 50, 100; & 20 je Blatt, & 0,732 bis 0,751\\
+ & Attribute je Teilung: $\sqrt{n}$ oder 30\,\% & $\sqrt{n}$ Attribute & \\
+Neuronales Netz & Neuronen: 8, 16, 32; & 16 Neuronen, & 0,694 bis 0,748\\
+ & L2-Regularisierung $\alpha$: 0,1 bis 10 & $\alpha=1$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Kennzahlen.} In den Konfusionsmatrizen stehen die tatsächlichen Klassen in den Zeilen und
 die vorhergesagten in den Spalten. \enquote{Positiv} ist die Klasse \enquote{ja} (Betrug):
@@ -276,59 +304,73 @@ Der Recall: Wie viele der tatsächlichen Betrugsfälle werden gefunden?
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{c_konfusion_1_basis.pdf}
+\includegraphics[width=\textwidth]{c_konfusion_1.pdf}
 \caption{Konfusionsmatrizen der drei Verfahren ohne Gegenmaßnahme (6.000 Testbestellungen)}
 \label{fig:k1}
 \end{figure}
 
-Das Ergebnis in Abbildung~\ref{fig:k1} ist eindeutig: \textbf{Alle drei Verfahren sagen für jede der
-6.000 Testbestellungen \enquote{nein} vorher.} Die Accuracy beträgt jeweils 94,2\,\%, der Recall 0\,\%;
-die Precision ist nicht definiert, weil nie \enquote{ja} vorhergesagt wird. Die Modelle sind damit
-exakt so gut wie das triviale Modell aus Teilaufgabe a und für den Händler wertlos.
+Das Ergebnis in Abbildung~\ref{fig:k1} ist eindeutig: \textbf{Alle drei Verfahren sagen praktisch
+immer \enquote{nein} vorher.} Der Random Forest meldet keine einzige der 6.000 Testbestellungen, das
+neuronale Netz drei, die logistische Regression sieben. Die Accuracy beträgt jeweils 94,2\,\%, der
+Recall höchstens 1,4\,\%. Die Modelle sind damit so gut wie das triviale Modell aus Teilaufgabe a und
+für den Händler wertlos.
 
 Das ist die direkte Folge des Klassenungleichgewichts. Die Modelle haben durchaus etwas gelernt, sie
-ordnen riskante Bestellungen höhere Wahrscheinlichkeiten zu. Weil aber selbst in den riskantesten
+ordnen riskanten Bestellungen höhere Wahrscheinlichkeiten zu. Weil aber selbst in den riskantesten
 Gruppen weniger als die Hälfte der Bestellungen Betrug ist, überschreitet praktisch keine Bestellung
 die Schwelle von 50\,\%.
 
 \subsection{Verbesserungsmaßnahmen}
 
-Wir haben zwei Maßnahmen umgesetzt, die aufeinander aufbauen.
+Aus dieser Erklärung ergeben sich zwei Ansatzpunkte. Man kann die Entscheidungsregel ändern oder das
+Training. Wir haben beides einzeln und in Kombination umgesetzt.
 
-\paragraph{Maßnahme 1: Ausgleich der Klassen beim Training (Stufe 2).} Die seltene Klasse erhält beim
+\paragraph{Maßnahme A: Schwellenwert anpassen (Stufe 2).} Das Modell bleibt unverändert. Eine
+Bestellung gilt aber nicht erst ab 50\,\% Betrugswahrscheinlichkeit als Betrug, sondern ab einem
+niedrigeren Schwellenwert. Gewählt wird je Verfahren der Schwellenwert, der in der Kreuzvalidierung
+auf den Trainingsdaten den höchsten F1-Score ergibt. Das entspricht der in der Vorlesung gezeigten
+Idee, die vorhergesagten Wahrscheinlichkeiten nicht pauschal bei 50\,\% abzuschneiden, sondern nach
+Kosten und Nutzen~\cite{skript}.
+
+\paragraph{Maßnahme B: Ausgleich der Klassen beim Training (Stufe 3).} Die seltene Klasse erhält beim
 Training so viel Gewicht wie die häufige.
 \begin{itemize}
-\item Entscheidungsbaum und Random Forest: \textbf{Klassengewichte}. Jeder Betrugsfall zählt rund
+\item Logistische Regression und Random Forest: \textbf{Klassengewichte}. Jeder Betrugsfall zählt rund
   16-mal so viel wie eine reguläre Bestellung (\texttt{class\_weight="balanced"}).
 \item Neuronales Netz: \textbf{Oversampling}. Die Betrugsfälle werden durch zufälliges Ziehen mit
   Zurücklegen vervielfacht, bis beide Klassen gleich groß sind, weil das Verfahren in scikit-learn
   keine Klassengewichte unterstützt. Wichtig: Das Oversampling erfolgt nur im Trainingsanteil.
   Testdaten bleiben unverändert, sonst wären die Kennzahlen geschönt.
 \end{itemize}
-Als Alternative haben wir beim neuronalen Netz SMOTE~\cite{smote} (künstlich erzeugte Betrugsfälle)
-und Undersampling ausprobiert; beide waren in der Kreuzvalidierung nicht besser als das einfache
-Oversampling.
+Für das neuronale Netz haben wir zusätzlich SMOTE~\cite{smote} (künstlich erzeugte Betrugsfälle) und
+Undersampling (Weglassen regulärer Bestellungen) verglichen, jeweils mit eigens gewählter
+Regularisierung. In der Kreuzvalidierung war das einfache Oversampling die beste der drei Varianten
+(AUC 0,744 gegenüber 0,740 mit SMOTE und 0,739 mit Undersampling).
 
-\paragraph{Maßnahme 2: Schwellenwert anpassen (Stufe 3).} Nach dem Ausgleich melden die Modelle sehr
-viele Bestellungen. Statt der festen Schwelle 0,5 wird je Verfahren der Schwellenwert gewählt, der in
-der Kreuzvalidierung auf den Trainingsdaten den höchsten F1-Score ergibt. Das entspricht der in der
-Vorlesung gezeigten Idee, die vorhergesagten Wahrscheinlichkeiten nicht pauschal bei 50\,\%
-abzuschneiden, sondern nach Kosten und Nutzen~\cite{skript}.
+\paragraph{Kombination (Stufe 4).} Nach dem Ausgleich melden die Modelle sehr viele Bestellungen.
+Deshalb wird auch hier der Schwellenwert per Kreuzvalidierung angepasst, diesmal nach oben.
 
 \subsection{Ergebnisse mit Verbesserungsmaßnahmen}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{c_konfusion_2_ausgleich.pdf}
-\caption{Konfusionsmatrizen nach Ausgleich der Klassen (Stufe 2), Schwellenwert 0,5}
+\includegraphics[width=\textwidth]{c_konfusion_2.pdf}
+\caption{Konfusionsmatrizen mit angepasstem Schwellenwert (Stufe 2)}
 \label{fig:k2}
 \end{figure}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{c_konfusion_3_schwellenwert.pdf}
-\caption{Konfusionsmatrizen nach Ausgleich und Anpassung des Schwellenwerts (Stufe 3)}
+\includegraphics[width=\textwidth]{c_konfusion_3.pdf}
+\caption{Konfusionsmatrizen nach Ausgleich der Klassen (Stufe 3), Schwellenwert 0,5}
 \label{fig:k3}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{c_konfusion_4.pdf}
+\caption{Konfusionsmatrizen nach Ausgleich und Anpassung des Schwellenwerts (Stufe 4)}
+\label{fig:k4}
 \end{figure}
 
 \begin{table}[ht]
@@ -346,33 +388,47 @@ Stufe & Verfahren & Schw. & TP & FP & FN & TN & Prec. & Recall & Acc. & F1\\
 
 Tabelle~\ref{tab:ergebnisse} fasst alle Läufe zusammen.
 
-\paragraph{Stufe 2.} Die Modelle erkennen jetzt 44 bis 67\,\% der Betrugsfälle (Abbildung~\ref{fig:k2}).
-Der Preis sind viele Fehlalarme: Das neuronale Netz meldet 1.796 Bestellungen, von denen nur 235
-Betrug sind (Precision 13,1\,\%). Die Accuracy sinkt auf 72 bis 85\,\% und liegt damit unter der des
-trivialen Modells, obwohl die Modelle offensichtlich nützlicher geworden sind. Das bestätigt die
-Aussage aus Teilaufgabe a, dass die Accuracy hier das falsche Maß ist.
+\paragraph{Stufe 2 (nur Schwellenwert).} Mit Schwellenwerten von 0,12 bis 0,13 erkennen die
+unveränderten Modelle 35 bis 40\,\% der Betrugsfälle bei rund 20\,\% Precision
+(Abbildung~\ref{fig:k2}). Der Random Forest meldet 679 Bestellungen und findet darin 140 der 349
+Betrugsfälle.
 
-\paragraph{Stufe 3.} Mit angepasstem Schwellenwert (Abbildung~\ref{fig:k3}) sinkt die Zahl der
-Fehlalarme deutlich, bei moderatem Verlust an Recall. Der F1-Score steigt bei allen drei Verfahren.
-Die drei Verfahren liegen nun eng beieinander: Precision 18,5 bis 21,2\,\%, Recall 34,7 bis 41,3\,\%.
+\paragraph{Stufe 3 (nur Ausgleich).} Mit Klassenausgleich und der Standardschwelle 0,5 steigt der
+Recall auf 44 bis 73\,\% (Abbildung~\ref{fig:k3}). Der Preis sind sehr viele Fehlalarme: Die
+logistische Regression meldet 2.195 Bestellungen, von denen nur 253 Betrug sind (Precision 11,5\,\%).
+Die Accuracy sinkt auf 66 bis 85\,\% und liegt damit weit unter der des trivialen Modells, obwohl die
+Modelle offensichtlich nützlicher sind als in Stufe 1. Das bestätigt die Aussage aus Teilaufgabe a,
+dass die Accuracy hier das falsche Maß ist.
+
+\paragraph{Stufe 4 (Ausgleich und Schwellenwert).} Der angepasste Schwellenwert (0,52 bis 0,68,
+Abbildung~\ref{fig:k4}) senkt die Zahl der Fehlalarme wieder. Das Ergebnis entspricht fast genau dem
+der Stufe 2: Precision 19 bis 21\,\%, Recall 34 bis 42\,\%.
 
 \subsection{Stellungnahme zu den Ergebnissen}
 
 \begin{itemize}
 \item \textbf{Die Beobachtung aus a) war entscheidend.} Ohne Gegenmaßnahme liefern alle drei
-  Verfahren ein nutzloses Modell mit scheinbar sehr guter Accuracy. Erst der Ausgleich der Klassen
-  macht die Modelle brauchbar.
+  Verfahren ein nutzloses Modell mit scheinbar sehr guter Accuracy.
+\item \textbf{Der Schwellenwert ist der eigentliche Hebel, nicht der Klassenausgleich.} Das hatten
+  wir so nicht erwartet. Stufe 2 erreicht ohne jeden Eingriff ins Training dieselbe Güte wie
+  Stufe 4, beim Random Forest sogar eine etwas bessere (F1 auf den Testdaten 0,272 gegenüber 0,262).
+  Die Erklärung: Die Modelle der Stufe 1 ordnen die Bestellungen bereits richtig nach Risiko, ihre
+  Trennschärfe (AUC) ist mit und ohne Ausgleich praktisch gleich. Der Klassenausgleich verschiebt
+  lediglich alle Wahrscheinlichkeiten nach oben, und der Schwellenwert der Stufe 4 schiebt die Grenze
+  wieder zurück. Der Ausgleich allein (Stufe 3) ist zwar besser als nichts, überschießt aber. Bei
+  diesen Daten ist er also eine mögliche, aber keine notwendige Maßnahme.
 \item \textbf{Die Modelle sind nützlich, aber weit von perfekt entfernt.} Der Random Forest der
-  Stufe 3 markiert 757 der 6.000 Testbestellungen (12,6\,\%) und findet darin 144 der 349
-  Betrugsfälle (41,3\,\%). Unter den markierten Bestellungen ist die Betrugsquote mit 19,0\,\% gut
-  dreimal so hoch wie im Durchschnitt (Lift $\approx$ 3,3). Umgekehrt bleiben 59\,\% der Betrugsfälle
-  unentdeckt, und vier von fünf Meldungen sind Fehlalarme.
+  Stufe 2 markiert 679 der 6.000 Testbestellungen (11,3\,\%) und findet darin 140 der 349
+  Betrugsfälle (40,1\,\%). Unter den markierten Bestellungen ist die Betrugsquote mit 20,6\,\% rund
+  dreieinhalbmal so hoch wie im Durchschnitt (Lift $\approx$ 3,5). Umgekehrt bleiben 60\,\% der
+  Betrugsfälle unentdeckt, und vier von fünf Meldungen sind Fehlalarme.
 \item \textbf{Precision und Recall lassen sich nur gegeneinander tauschen.}
   Abbildung~\ref{fig:pr} zeigt, dass kein Schwellenwert beides zugleich hoch bringt. Die Grenze liegt
-  in den Daten, nicht im Verfahren: Drei sehr unterschiedliche Verfahren erreichen fast dieselbe
-  Trennschärfe (AUC auf den Testdaten 0,71 bis 0,75).
+  in den Daten, nicht im Verfahren: Drei sehr unterschiedliche Verfahren erreichen mit und ohne
+  Ausgleich dieselbe Trennschärfe (AUC auf den Testdaten jeweils 0,74). Selbst die einfache
+  logistische Regression hält mit.
 \item \textbf{Kein Hinweis auf Overfitting.} Kreuzvalidierung und Testdaten stimmen gut überein
-  (Random Forest: F1 0,268 gegenüber 0,260; AUC 0,749 gegenüber 0,740).
+  (Random Forest, Stufe 2: F1 0,275 gegenüber 0,272; AUC 0,751 gegenüber 0,739).
 \item \textbf{Fachliche Einordnung.} Wegen der Fehlalarme sollte der Händler markierte Bestellungen
   nicht ablehnen, sondern für sie nur sichere Zahlungsarten (Vorkasse, Nachnahme, Kreditkarte mit
   Prüfung) anbieten oder sie manuell prüfen. So kostet ein Fehlalarm wenig. Welcher Schwellenwert
@@ -383,68 +439,92 @@ Die drei Verfahren liegen nun eng beieinander: Precision 18,5 bis 21,2\,\%, Reca
 
 \begin{figure}[ht]
 \centering
-\begin{minipage}[t]{0.49\textwidth}
-\centering
-\includegraphics[width=\textwidth]{c_precision_recall.pdf}
-\caption{Precision-Recall-Kurven der drei Verfahren (Stufe 2/3) auf den Testdaten}
+\includegraphics[width=0.62\textwidth]{c_precision_recall.pdf}
+\caption{Precision-Recall-Kurven der drei Verfahren auf den Testdaten, jeweils ohne und mit Klassenausgleich. Die Kurven liegen fast aufeinander.}
 \label{fig:pr}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\centering
-\includegraphics[width=\textwidth]{c_merkmalswichtigkeit.pdf}
-\caption{Wichtigste Merkmale im Random Forest}
-\label{fig:wichtig}
-\end{minipage}
 \end{figure}
 
 \begin{figure}[ht]
 \centering
-\includegraphics[width=\textwidth]{c_entscheidungsbaum.pdf}
-\caption{Obere Ebenen des Entscheidungsbaums (mit Klassengewichten; \enquote{value} zeigt die gewichteten Klassenanteile nein/ja)}
+\includegraphics[width=\textwidth]{c_merkmale.pdf}
+\caption{Links: Koeffizienten der logistischen Regression. Rechts: Merkmalswichtigkeit im Random Forest}
+\label{fig:wichtig}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{c_beispielbaum.pdf}
+\caption{Ein einzelner Entscheidungsbaum zur Veranschaulichung (nicht eines der drei verglichenen Verfahren). \enquote{value} zeigt die gewichteten Klassenanteile nein/ja.}
 \label{fig:baum}
 \end{figure}
 
-\paragraph{Welche Merkmale nutzen die Modelle?} Der Entscheidungsbaum (Abbildung~\ref{fig:baum}) trennt
-zuerst nach \attr{NEUKUNDE}, danach nach E-Mail-Angabe, Prüfkennzeichen und bisherigem Bestellwert.
-Das deckt sich mit Abschnitt~2. Im Random Forest (Abbildung~\ref{fig:wichtig}) stehen stetige Merkmale
-wie Bestellwert, Sitzungsdauer, Alter und Uhrzeit vorn. Dabei ist zu beachten, dass dieses
-Wichtigkeitsmaß Merkmale mit vielen verschiedenen Werten bevorzugt; die Rangfolge ist daher nur als
-grobe Orientierung zu lesen.
+\paragraph{Welche Merkmale nutzen die Modelle?} Die Koeffizienten der logistischen Regression
+(Abbildung~\ref{fig:wichtig} links) lassen sich direkt lesen: \attr{NEUKUNDE} erhöht das Betrugsrisiko
+mit Abstand am stärksten, eine angegebene E-Mail-Adresse oder Telefonnummer senkt es. Das deckt sich
+mit Abschnitt~2. Im Random Forest (rechts) stehen stetige Merkmale wie Sitzungsdauer, Bestellwert und
+Uhrzeit vorn. Dabei ist zu beachten, dass dieses Wichtigkeitsmaß Merkmale mit vielen verschiedenen
+Werten bevorzugt; die Rangfolge ist daher nur als grobe Orientierung zu lesen. Um zu zeigen, wie ein
+Baum des Random Forest die Bestellungen aufteilt, haben wir zusätzlich einen einzelnen flachen
+Entscheidungsbaum trainiert (Abbildung~\ref{fig:baum}): Er trennt zuerst nach \attr{NEUKUNDE}, danach
+nach Prüfkennzeichen, E-Mail-Angabe und Warengruppe.
 
 \paragraph{Was könnte das Ergebnis weiter verbessern?} Zusätzliche Informationen hätten vermutlich
 den größten Effekt, etwa Artikelstammdaten (Preis, Warengruppe, Wiederverkaufswert), das
-Bestelldatum oder die Postleitzahl. Auf der Verfahrensseite kämen Boosting-Verfahren, eine
-systematische Parametersuche und eine echte Kostenmatrix in Frage.
+Bestelldatum oder die Postleitzahl. Auf der Verfahrensseite kämen Boosting-Verfahren und vor allem
+eine echte Kostenmatrix für die Wahl des Schwellenwerts in Frage.
 
 % ===========================================================================
 \section{Teilaufgabe d: Vorhersage für die Klassifizierungsdaten}
 
 \subsection{Wahl des Verfahrens}
 
-Wir haben den \textbf{Random Forest mit Klassengewichten und angepasstem Schwellenwert} gewählt.
+Die Wahl wurde anhand der Kreuzvalidierung auf den Trainingsdaten getroffen, nicht anhand der
+Testdaten. Tabelle~\ref{tab:auswahl} zeigt die Kandidaten.
+
+\begin{table}[ht]
+\centering\small
+\caption{Kreuzvalidierung auf den 24.000 Trainingsbestellungen (F1 beim jeweils besten Schwellenwert)}
+\label{tab:auswahl}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Stufe 2: nur Schwellenwert} & \multicolumn{2}{c}{Stufe 4: Ausgleich + Schwellenwert}\\
+Verfahren & F1 & AUC & F1 & AUC\\
+\midrule
+Logistische Regression & 0,273 & 0,751 & 0,268 & 0,749\\
+Random Forest & \textbf{0,275} & \textbf{0,751} & 0,268 & 0,749\\
+Neuronales Netz & 0,275 & 0,748 & 0,273 & 0,744\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Die drei Verfahren der Stufe 2 liegen beim F1-Score nur 0,002 auseinander. Das ist weniger, als allein
+ein anderer Zufallsstartwert ausmacht: Über fünf Startwerte schwankt der F1-Score des Random Forest
+zwischen 0,275 und 0,277, der des neuronalen Netzes zwischen 0,273 und 0,276. Ein \enquote{bestes}
+Verfahren lässt sich aus dem F1-Score also nicht ablesen. Wir entscheiden deshalb nach folgender
+Regel: Varianten, deren F1-Score höchstens 0,005 unter dem besten liegt, gelten als gleichwertig;
+unter ihnen entscheidet die AUC. Danach fällt die Wahl auf den \textbf{Random Forest mit angepasstem
+Schwellenwert (Stufe 2)}. Für ihn spricht außerdem:
 
 \begin{itemize}
-\item \textbf{Beste Trennschärfe.} In der Kreuzvalidierung auf den Trainingsdaten erreicht er die
-  höchste AUC (0,749; neuronales Netz 0,744; Entscheidungsbaum 0,717). Beim F1-Score liegen Random
-  Forest und neuronales Netz mit jeweils 0,268 gleichauf, der Entscheidungsbaum mit 0,233 dahinter.
-\item \textbf{Robustheit.} Der Random Forest liefert schon ohne Schwellenwert-Anpassung das
-  ausgewogenste Ergebnis (Stufe 2: F1 0,253), sein optimaler Schwellenwert liegt mit 0,52 nahe am
-  Standard. Das neuronale Netz reagierte in unseren Versuchen deutlich empfindlicher auf
-  Parameter und Zufallsstartwert.
-\item \textbf{Geringer Aufwand.} Er benötigt keine Skalierung und kein Oversampling und unterstützt
-  die Verbesserungsmaßnahme (Klassengewichte) direkt.
+\item \textbf{Stabilität.} Seine Ergebnisse hängen am wenigsten vom Zufallsstartwert ab, und er
+  reagiert im Parameterraster weniger empfindlich als das neuronale Netz (Tabelle~\ref{tab:parameter}).
+\item \textbf{Geringer Aufwand.} Er benötigt weder Skalierung noch Resampling.
+\item \textbf{Interpretierbarer Score.} Ohne Klassengewichte ist der Score eine Schätzung der
+  Betrugswahrscheinlichkeit. Der Schwellenwert 0,12 hat damit eine anschauliche Bedeutung: Markiert
+  wird, was das Modell für mindestens doppelt so riskant hält wie eine durchschnittliche Bestellung.
 \end{itemize}
 
-Auf den Testdaten hat das neuronale Netz einen minimal höheren F1-Score (0,263 gegenüber 0,260). Der
-Unterschied entspricht wenigen Bestellungen und liegt im Zufallsbereich. Die Wahl wurde bewusst
-anhand der Kreuzvalidierung und nicht anhand der Testdaten getroffen.
+Auf den Testdaten ist dieselbe Variante ebenfalls die beste (F1 0,272, Tabelle~\ref{tab:ergebnisse}).
+Das bestätigt die Wahl, war aber nicht ihr Grund. Die Aufgabe bittet darum, die Verbesserungsmaßnahme
+aus c) auch hier zu nutzen: Das ist der angepasste Schwellenwert. Auf den Klassenausgleich verzichten
+wir, weil er nach den Ergebnissen aus c) keinen zusätzlichen Nutzen bringt.
 
 \subsection{Durchgeführter Prozess}
 
 Abbildung~\ref{fig:prozess} zeigt den Ablauf. Für die endgültige Vorhersage wird das Modell auf
 \emph{allen} 30.000 Trainingsdaten neu trainiert, da die Testdaten ihren Zweck erfüllt haben und mehr
 Daten dem Modell helfen. Der Schwellenwert wird auf dieselbe Weise wie in Teil c per 5-facher
-Kreuzvalidierung bestimmt und ergibt erneut 0,52.
+Kreuzvalidierung bestimmt und ergibt erneut 0,12.
 
 \begin{figure}[H]
 \centering
@@ -455,8 +535,9 @@ Kreuzvalidierung bestimmt und ergibt erneut 0,52.
 
 Die folgenden Listings zeigen die sechs Schritte mit der jeweiligen Ausgabe des Laufs (grau
 hinterlegt). Sie entsprechen dem ausgeführten Notebook \texttt{betrug\_vorhersage.ipynb} im Ordner
-\texttt{analyse/}. Die Funktionen \texttt{lade\_daten} und \texttt{baue\_modell} stammen aus
-\texttt{features.py} und \texttt{modelle.py}.
+\texttt{analyse/}; Screenshots dieses Notebooks stehen im Anhang. Die Funktionen
+\texttt{lade\_daten} und \texttt{baue\_modell} stammen aus \texttt{features.py} und
+\texttt{modelle.py}.
 
 \paragraph{Schritt 1: Daten laden.} Beide CSV-Dateien werden eingelesen, das Zielattribut wird abgetrennt.
 \begin{lstlisting}[style=code]
@@ -470,17 +551,18 @@ Trainingsdaten:         (30000, 44) | davon Betrug: 1746 (5.82%)
 Klassifizierungsdaten:  (20000, 43)
 \end{lstlisting}
 
-\paragraph{Schritt 2: Gewähltes Verfahren mit Verbesserungsmaßnahme aufbauen.}
+\paragraph{Schritt 2: Gewähltes Verfahren aufbauen.}
 Die Pipeline besteht aus der Aufbereitung (inklusive Umformung der \attr{ANUMMER}-Spalten) und dem
-Random Forest. \texttt{class\_weight='balanced\_subsample'} ist der Ausgleich der Klassen aus Teil c.
+Random Forest. Die Auswahl aus Teil c wird aus \texttt{auswahl.json} gelesen.
 \begin{lstlisting}[style=code]
-modell = baue_modell("Random Forest", ausgleich=True)
+auswahl = json.load(open("../ergebnisse/auswahl.json", encoding="utf-8"))
+modell = baue_modell(auswahl["verfahren"], ausgleich=auswahl["ausgleich"])
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
+Verfahren: Random Forest | Klassenausgleich: nein
 Pipeline(steps=[('aufbereitung', Aufbereitung(artikel_risiko=False)),
                 ('modell',
-                 RandomForestClassifier(class_weight='balanced_subsample',
-                                        min_samples_leaf=20, n_estimators=300,
+                 RandomForestClassifier(min_samples_leaf=20, n_estimators=300,
                                         n_jobs=-1, random_state=42))])
 \end{lstlisting}
 
@@ -496,21 +578,21 @@ merkmale = modell.named_steps["aufbereitung"].fit_transform(X, y)
 3       1.0      1.0       47.3   47.3    18.4        0.0       1.0             2.0
 \end{lstlisting}
 
-\paragraph{Schritt 4: Schwellenwert per 5-facher Kreuzvalidierung bestimmen.}
-Jede Trainingsbestellung erhält einen Score von einem Modell, das sie nicht gesehen hat. Gewählt wird
-der Schwellenwert mit dem höchsten F1-Score.
+\paragraph{Schritt 4: Verbesserungsmaßnahme -- Schwellenwert per 5-facher Kreuzvalidierung bestimmen.}
+Jede Trainingsbestellung erhält eine Betrugswahrscheinlichkeit von einem Modell, das sie nicht gesehen
+hat. Gewählt wird der Schwellenwert mit dem höchsten F1-Score.
 \begin{lstlisting}[style=code]
 cv = StratifiedKFold(5, shuffle=True, random_state=SEED)
 p_oof = cross_val_predict(modell, X, y, cv=cv, method="predict_proba")[:, 1]
-kandidaten = np.round(np.arange(0.05, 0.951, 0.01), 2)
+kandidaten = np.round(np.arange(0.01, 0.951, 0.01), 2)
 f1 = [f1_score(y, p_oof >= s) for s in kandidaten]
 schwelle = float(kandidaten[int(np.argmax(f1))])
 tn, fp, fn, tp = confusion_matrix(y, p_oof >= schwelle).ravel()
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
-Schwellenwert: 0.52   F1 = 0.263
-Kreuzvalidierung: TP=727  FP=3055  FN=1019  TN=25199
-Precision = 19.2%   Recall = 41.6%   Accuracy = 86.4%
+Schwellenwert: 0.12   F1 = 0.272
+Kreuzvalidierung: TP=699  FP=2693  FN=1047  TN=25561
+Precision = 20.6%   Recall = 40.0%   Accuracy = 87.5%
 \end{lstlisting}
 
 \paragraph{Schritt 5: Training auf allen 30.000 Trainingsdaten und Vorhersage.} Ab dem Schwellenwert gilt eine Bestellung als Betrug.
@@ -523,9 +605,9 @@ vorhersage = pd.DataFrame({SCHLUESSEL: neu[SCHLUESSEL],
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
 TARGET_BETRUG
-nein    17522
-ja       2478
-Anteil 'ja': 12.39%
+nein    17754
+ja       2246
+Anteil 'ja': 11.23%
 \end{lstlisting}
 
 \paragraph{Schritt 6: Ergebnisdatei schreiben.} Die Datei verwendet dasselbe Format wie die Eingabedaten (Semikolon, Dezimalkomma).
@@ -535,16 +617,16 @@ vorhersage.to_csv("../ergebnisse/Klassifizierungsdaten_Vorhersage.csv",
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
 BESTELLIDENT;TARGET_BETRUG;BETRUG_SCORE
-2;nein;0,1993
-7;nein;0,3853
-11;ja;0,6073
-16;nein;0,28
+2;nein;0,0263
+7;nein;0,0826
+11;ja;0,1298
+16;nein;0,0433
 \end{lstlisting}
 
 \subsection{Ergebnis}
 
-Von den 20.000 neuen Bestellungen stuft das Modell \textbf{2.478 (12,4\,\%) als Betrug} und 17.522
-(87,6\,\%) als regulär ein. Der Anteil passt zur Kreuzvalidierung, in der 12,6\,\% markiert wurden.
+Von den 20.000 neuen Bestellungen stuft das Modell \textbf{2.246 (11,2\,\%) als Betrug} und 17.754
+(88,8\,\%) als regulär ein. Der Anteil passt zur Kreuzvalidierung, in der 11,3\,\% markiert wurden.
 Er liegt bewusst über der tatsächlichen Betrugsquote von 5,8\,\%: Nach den Testergebnissen ist zu
 erwarten, dass etwa jede fünfte markierte Bestellung tatsächlich Betrug ist und rund 40\,\% aller
 Betrugsfälle erfasst werden. Abbildung~\ref{fig:scores} zeigt die Verteilung der Scores.
@@ -558,13 +640,13 @@ Betrugsfälle erfasst werden. Abbildung~\ref{fig:scores} zeigt die Verteilung de
 
 Die Ergebnisdateien liegen im Ordner \texttt{ergebnisse/}:
 \begin{itemize}
-\item \texttt{Klassifizierungsdaten\_Vorhersage.csv}: \attr{BESTELLIDENT}, vorhergesagtes
+\item \texttt{Klassifizierungsdaten\_Vorhersage.csv}: \attr{BESTELLIDENT}, vorhergesagtes\\
   \attr{TARGET_BETRUG} (ja/nein) und der Score des Modells.
 \item \texttt{Klassifizierungsdaten\_mit\_Vorhersage.csv}: die vollständigen Klassifizierungsdaten,
   ergänzt um die Spalte \attr{TARGET_BETRUG}.
 \end{itemize}
-Der Score ist wegen der Klassengewichte keine echte Betrugswahrscheinlichkeit, sondern eine Rangfolge:
-Je höher, desto verdächtiger. Der Händler kann damit die Prüfung der Bestellungen priorisieren.
+Der Score ist die vom Modell geschätzte Betrugswahrscheinlichkeit. Der Händler kann damit nicht nur
+ja/nein entscheiden, sondern die Prüfung der Bestellungen nach Risiko priorisieren.
 
 % ===========================================================================
 \section{Fazit}
@@ -575,14 +657,15 @@ Je höher, desto verdächtiger. Der Händler kann damit die Prüfung der Bestell
 \item \textbf{b)} \attr{ANUMMER_01} bis \attr{ANUMMER_10} enthalten den Warenkorb in einer breiten,
   überwiegend leeren Darstellung mit bedeutungsloser Spaltenposition. Wir haben ihn in eine lange
   Form und in Warenkorb-Merkmale umgeformt. Der Zusatznutzen für die Vorhersage ist klein.
-\item \textbf{c)} Ohne Gegenmaßnahme erkennen Entscheidungsbaum, Random Forest und neuronales Netz
-  keinen einzigen Betrugsfall. Mit Klassengewichten bzw. Oversampling und angepasstem Schwellenwert
-  werden 35 bis 41\,\% der Betrugsfälle bei 19 bis 21\,\% Precision gefunden.
-\item \textbf{d)} Der Random Forest wurde als bestes Verfahren gewählt und markiert 2.478 der 20.000
-  neuen Bestellungen als Betrug.
+\item \textbf{c)} Ohne Gegenmaßnahme erkennen logistische Regression, Random Forest und neuronales
+  Netz praktisch keinen Betrugsfall. Mit angepasstem Schwellenwert werden 35 bis 40\,\% der
+  Betrugsfälle bei rund 20\,\% Precision gefunden. Ein zusätzlicher Ausgleich der Klassen
+  (Klassengewichte, Oversampling) verbessert das Ergebnis nicht weiter.
+\item \textbf{d)} Der Random Forest mit angepasstem Schwellenwert wurde gewählt und markiert 2.246 der
+  20.000 neuen Bestellungen als Betrug.
 \end{itemize}
 
-Das Modell ersetzt keine Prüfung, eignet sich aber als Vorfilter: Rund ein Achtel der Bestellungen
+Das Modell ersetzt keine Prüfung, eignet sich aber als Vorfilter: Rund ein Neuntel der Bestellungen
 enthält etwa 40\,\% der Betrugsfälle. Für diese Bestellungen kann der Händler die Zahlungsarten
 einschränken, ohne die übrigen Kunden zu belasten.
 
@@ -602,8 +685,31 @@ einschränken, ohne die übrigen Kunden zu belasten.
 \bibitem{skript} Priemer, J.: Projekte und Fallstudien in der Wirtschaftsinformatik -- Business
   Intelligence + Machine Learning. Vorlesungsunterlagen, Kapitel 4 und 5, Westfälische Hochschule,
   Wintersemester 2026/27.
-\bibitem{dmc} prudsys AG: DATA-MINING-CUP 2005 -- Betrugserkennung im Online-Handel. Aufgabenstellung des
-  Wettbewerbs, 2005.
+\bibitem{dmc} prudsys AG; Technische Universität Chemnitz: DATA-MINING-CUP 2005 -- Data Mining basierte
+  Betrugserkennung im Versandhandel. Aufgabenstellung des Wettbewerbs, 2005.
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Anhang: Screenshots des Prozesses aus Teilaufgabe d}
+
+Die Screenshots zeigen das ausgeführte Notebook \texttt{analyse/betrug\_vorhersage.ipynb} (HTML-Export
+in \texttt{ergebnisse/betrug\_vorhersage.html}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../ausarbeitung/screenshots/d_notebook_1.png}
+\caption{Notebook, Schritte 1 und 2: Daten laden, gewähltes Verfahren aufbauen}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../ausarbeitung/screenshots/d_notebook_2.png}
+\caption{Notebook, Schritte 3 und 4: Merkmale aufbereiten, Schwellenwert bestimmen}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../ausarbeitung/screenshots/d_notebook_3.png}
+\caption{Notebook, Schritte 5 und 6: Training, Vorhersage und Ergebnisdatei}
+\end{figure}
 
 \end{document}
