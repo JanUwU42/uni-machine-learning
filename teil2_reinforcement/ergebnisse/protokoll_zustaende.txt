@@ -1,0 +1,8 @@
+Obere Schranke 3^9 (jedes Feld leer, X oder O): 19683
+Obere Schranke 9! (Reihenfolgen, alle Felder belegt): 362880
+Im Spiel erreichbare Stellungen (inkl. leerem Brett): 5478
+  davon Endstellungen: 958
+  davon bis auf Drehung/Spiegelung verschieden: 765
+Stellungen, die die Bewertungsfunktion bewerten muss: 4519
+Mögliche Partien (Zugfolgen): 255168 (Sieg X: 131184, Sieg O: 77904, unentschieden: 46080)
+Wenn beide Seiten zufällig ziehen: Sieg X 58.49 %, Sieg O 28.81 %, unentschieden 12.70 %

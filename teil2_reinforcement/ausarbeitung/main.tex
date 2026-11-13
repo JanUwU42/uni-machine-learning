@@ -1,0 +1,639 @@
+\documentclass[11pt,a4paper,parskip=half,headings=small]{scrartcl}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{csquotes}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,shapes.multipart}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,rulecolor=\color{gray!50},
+  columns=fullflexible,keepspaces=true,showstringspaces=false,tabsize=2,
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1}
+\lstdefinestyle{code}{language=Java,keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!35!black},aboveskip=4pt,belowskip=4pt}
+\lstdefinestyle{ausgabe}{backgroundcolor=\color{gray!12},frame=none,aboveskip=4pt,belowskip=6pt}
+
+\definecolor{blau}{HTML}{2A6FB0}
+\definecolor{orange}{HTML}{D9730D}
+\definecolor{grau}{HTML}{6B7280}
+
+% Ergebnisdateien (werden von ausfuehren.sh erzeugt)
+\newcommand{\erg}{../ergebnisse}
+\pgfplotstableread[col sep=semicolon]{\erg/lernkurve_netz.csv}\netz
+\pgfplotstableread[col sep=semicolon]{\erg/lernkurve_tabelle.csv}\tabelle
+
+% Kleines Spielbrett: neun Argumente für die Felder
+\newcommand{\brett}[9]{%
+  \begingroup\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.0}\footnotesize
+  \begin{tabular}{@{}c|c|c@{}}#1&#2&#3\\\hline#4&#5&#6\\\hline#7&#8&#9\end{tabular}\endgroup}
+
+% ---------------------------------------------------------------------------
+% TODO Gruppe: Namen und Matrikelnummern eintragen
+\newcommand{\gruppe}{Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)}
+% ---------------------------------------------------------------------------
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large Westfälische Hochschule\\Fachbereich Wirtschaft und Informationstechnik\par}
+\vspace{3cm}
+{\large Maschinelles Lernen\\Semesterbegleitende Leistung, Teil II: Bestärkendes Lernen\par}
+\vspace{1.5cm}
+{\LARGE\bfseries\sffamily Ein selbstlernender Tic-Tac-Toe-Spieler\par}
+\vspace{0.4cm}
+{\Large\sffamily TD-Learning mit einem neuronalen Netz\\im Spiel gegen sich selbst\par}
+\vspace{3cm}
+{\large vorgelegt von\par\medskip\gruppe\par}
+\vfill
+{\large Prüfer: Prof. Dr. Jürgen Priemer\par\medskip Wintersemester 2026/27\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ===========================================================================
+\section{Problembeschreibung}
+
+Zu entwickeln ist ein Java-Programm, das Tic-Tac-Toe ausschließlich durch eigene Erfahrung lernt.
+Zwei Spieler setzen abwechselnd ein Kreuz (X) bzw. einen Kreis (O) auf ein Brett mit $3\times 3$
+Feldern; X beginnt. Wer zuerst drei eigene Zeichen in einer Zeile, Spalte oder Diagonale hat,
+gewinnt. Sind alle Felder besetzt, ohne dass das gelingt, endet die Partie unentschieden.
+
+Das Programm darf vor dem Lernen nur zwei Dinge wissen: welche Züge erlaubt sind (auf freie
+Felder) und wann eine Partie beendet ist und wie sie gewertet wird. Spielbäume (Minimax,
+Alpha-Beta) und Strategieregeln wie \enquote{besetze die Mitte} oder \enquote{verhindere eine
+Dreierreihe} sind verboten. Der Spieler muss mit X und mit O spielen können, soll möglichst mit
+einem neuronalen Netz arbeiten und die Schnittstelle \texttt{ILernenderSpieler} aus dem
+vorgegebenen Rahmenprogramm erfüllen.
+
+\paragraph{Wie viele Spielsituationen gibt es?}
+Eine einfache obere Schranke: Jedes der neun Felder ist leer, mit X oder mit O belegt, das ergibt
+$3^9 = 19.683$ Belegungen. Die meisten davon kommen im Spiel nicht vor, etwa weil X und O
+abwechselnd ziehen (X hat immer gleich viele oder einen Stein mehr als O) oder weil die Partie
+vorher schon beendet gewesen wäre. Wir haben die erreichbaren Stellungen deshalb mit einem kleinen
+Programm gezählt (\texttt{Zustandszaehler}, Tabelle~\ref{tab:zustaende}).
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lr}
+\toprule
+Obere Schranke $3^9$ & 19.683\\
+Im Spiel erreichbare Stellungen (mit leerem Brett) & 5.478\\
+\quad davon Endstellungen & 958\\
+\quad davon verschieden bis auf Drehung und Spiegelung & 765\\
+Stellungen, die unser Spieler bewerten muss (Partie läuft noch) & 4.519\\
+\midrule
+Mögliche Partien (Zugfolgen); obere Schranke $9! = 362.880$ & 255.168\\
+\quad davon Sieg X / Sieg O / unentschieden & 131.184 / 77.904 / 46.080\\
+\bottomrule
+\end{tabular}
+\caption{Größe des Problems, gezählt mit \texttt{Zustandszaehler} (Protokoll in
+\texttt{ergebnisse/protokoll\_zustaende.txt})}
+\label{tab:zustaende}
+\end{table}
+
+Tic-Tac-Toe ist damit ein sehr kleines Problem. Bei fehlerfreiem Spiel beider Seiten endet jede
+Partie unentschieden. Ein guter Spieler darf also nie verlieren und muss Fehler des Gegners
+ausnutzen. Daran messen wir unser Programm in Abschnitt~\ref{sec:nachweis}.
+
+% ===========================================================================
+\section{Reinforcement Learning}
+
+\subsection{Grundlagen}
+
+Beim bestärkenden Lernen gibt es keine Trainingsdaten mit richtigen Antworten. Ein \emph{Agent}
+befindet sich in einem \emph{Zustand} $s$, wählt eine \emph{Aktion} $a$ und erhält von der
+\emph{Umwelt} einen neuen Zustand $s'$ und eine \emph{Belohnung} $r$. Formal ist das ein
+Markov-Entscheidungsprozess \cite{skript,sutton}. Der Agent sucht eine Strategie (Policy), die
+jedem Zustand eine Aktion zuordnet und die Summe der künftigen Belohnungen
+$R_t = r_{t+1} + \gamma r_{t+2} + \gamma^2 r_{t+3} + \dots$ maximiert. Der Diskontierungsfaktor
+$\gamma$ gewichtet spätere Belohnungen ab; bei Problemen, die sicher enden, kann $\gamma = 1$
+gewählt werden \cite{skript}.
+
+Die Schwierigkeit liegt darin, dass die Belohnung oft erst am Ende kommt. Bei Tic-Tac-Toe steht
+erst nach dem letzten Zug fest, wer gewonnen hat; welcher der früheren Züge dafür verantwortlich
+war, sagt die Umwelt nicht. Der Agent lernt deshalb eine \emph{Wertfunktion}, die auch
+Zwischenzuständen einen Wert gibt:
+
+\begin{itemize}
+\item Die \textbf{State-Value-Function} $V(s)$ schätzt, wie viel Belohnung von einem Zustand aus
+noch zu erwarten ist.
+\item Die \textbf{Q-Funktion} $Q(s,a)$ schätzt dasselbe für eine Aktion in einem Zustand.
+\end{itemize}
+
+\textbf{Q-Learning} \cite{watkins} verbessert die Q-Werte nach jedem Schritt mit
+\[ Q(s,a) \leftarrow Q(s,a) + \alpha\,\bigl[r + \gamma \max_{a'} Q(s',a') - Q(s,a)\bigr], \]
+\textbf{TD-Learning} (Temporal Difference) macht dasselbe für Zustände:
+\[ V(s) \leftarrow V(s) + \alpha\,\bigl[r + \gamma V(s') - V(s)\bigr]. \]
+In beiden Fällen wird die alte Schätzung ein Stück ($\alpha$ ist die Lernrate) in Richtung einer
+besseren Schätzung verschoben, die sich aus der Belohnung und dem Wert des Nachfolgezustands
+ergibt. So wandert die Information über den Ausgang der Partie Zug um Zug rückwärts zu den frühen
+Stellungen. Q-Learning ist ein Off-Policy-Verfahren: Als Zielwert dient immer die beste
+Folgeaktion, egal welche Aktion der Agent danach tatsächlich ausführt \cite{skript,sutton}.
+
+Damit der Agent nicht bei der ersten brauchbaren Strategie stehen bleibt, muss er auch Züge
+ausprobieren, die er im Moment für schlechter hält (Exploration). Üblich ist die
+$\varepsilon$-greedy-Strategie: Mit Wahrscheinlichkeit $\varepsilon$ wird eine zufällige Aktion
+gewählt, sonst die beste.
+
+\subsection{Übertragung auf Tic-Tac-Toe}
+
+Zustand ist die Stellung auf dem Brett, Aktion ist das Setzen auf ein freies Feld. Eine Belohnung
+gibt es nur am Ende: $+1$ für einen Sieg, $-1$ für eine Niederlage, $0$ für ein Unentschieden und
+für alle Züge davor. Weil jede Partie nach höchstens neun Zügen endet, setzen wir $\gamma = 1$.
+
+Zwei Besonderheiten kommen hinzu:
+
+\begin{itemize}
+\item \textbf{Der Gegner ist Teil der Umwelt.} Zwischen zwei eigenen Zügen liegt ein Zug des
+Gegners. Als Lernpartner kommt ein fester Gegner oder das Programm selbst in Frage \cite{skript}.
+Wir lassen das Programm gegen sich selbst spielen. Dann lernt es aus jedem Zug beider Seiten, und
+der Gegner wird mit dem Programm zusammen stärker.
+\item \textbf{Die Folge eines Zugs ist bekannt.} Anders als etwa bei einem Würfelspiel weiß der
+Spieler genau, welche Stellung nach seinem Zug auf dem Brett steht. Es genügt deshalb, Stellungen
+\emph{nach} einem eigenen Zug zu bewerten (in der Literatur \enquote{Afterstates}
+\cite[Abschnitt~6.8]{sutton}) und den Zug zu wählen, der zur am besten bewerteten Stellung führt.
+Das ist der State-Value-Ansatz, den auch die Vorlesung für Tic-Tac-Toe vorschlägt
+\cite{skript}; dasselbe Beispiel verwenden Sutton und Barto als Einstieg in ihr Lehrbuch
+\cite[Abschnitt~1.5]{sutton}.
+\end{itemize}
+
+\subsection{Neuronale Netze und Reinforcement Learning}
+\label{sec:nn}
+
+In der einfachsten Form wird die Wertfunktion als Tabelle gespeichert, mit einem Eintrag je
+Zustand (oder je Paar aus Zustand und Aktion). Das hat zwei Grenzen. Erstens wächst die Tabelle
+mit der Zahl der Zustände: Für Othello wären es rund $10^{28}$ Einträge \cite{skript}, das lässt
+sich weder speichern noch je vollständig besuchen. Zweitens lernt eine Tabelle nichts über
+Zustände, die sie nie gesehen hat, auch wenn sie einem bekannten Zustand sehr ähnlich sind.
+
+Ein neuronales Netz ersetzt die Tabelle durch eine Funktion mit vergleichsweise wenigen
+Gewichten: Die Stellung wird als Zahlenvektor eingegeben, das Netz gibt den geschätzten Wert aus.
+Für TD-Learning reicht ein Ausgabeneuron (Wert des Zustands), für Q-Learning braucht man ein
+Ausgabeneuron je Aktion \cite{skript}. Der Lernschritt ändert sich nur wenig: Der Zielwert
+$r + \gamma V(s')$ wird wie bisher berechnet und dem Netz als Soll-Ausgabe für die Eingabe $s$
+vorgelegt; Backpropagation \cite{rumelhart} passt die Gewichte an. Die Lernrate $\alpha$ der
+TD-Formel entfällt, weil das Netz selbst eine Lernrate hat \cite{skript}. Da jedes Beispiel nur
+einmal im Moment seines Entstehens verwendet wird, handelt es sich um Online-Learning.
+
+\textbf{Sinnvoll ist ein neuronales Netz,} wenn der Zustandsraum für eine Tabelle zu groß ist
+oder wenn ähnliche Zustände ähnliche Werte haben, sodass das Netz verallgemeinern kann. Auf diese
+Weise erreichte TD-Gammon mit TD-Learning und Selbstspiel Meisterniveau in Backgammon
+\cite{tesauro}, später lernten Netze Atari-Spiele direkt aus dem Bildschirminhalt \cite{mnih} und
+AlphaZero Schach, Shogi und Go allein aus den Regeln \cite{silver}.
+
+\textbf{Der Preis dafür:} Ein Netz liefert nur eine Näherung. Jeder Lernschritt verändert auch die
+Werte anderer Zustände, die Zielwerte hängen von den eigenen, noch falschen Schätzungen ab, und
+die Kombination aus Funktionsnäherung, solchen selbst erzeugten Zielwerten und Off-Policy-Lernen
+kann instabil werden \cite[Abschnitt~11.3]{sutton}. Man braucht mehr Trainingspartien und muss
+Parameter wie Netzgröße und Lernrate einstellen.
+
+Für Tic-Tac-Toe mit 4.519 zu bewertenden Stellungen ist ein Netz deshalb streng genommen nicht
+nötig, eine Tabelle genügt und lernt schneller. Wir verwenden trotzdem ein Netz, weil die Aufgabe
+es verlangt und weil sich daran zeigen lässt, wie der Ansatz bei größeren Spielen funktioniert.
+Die Tabelle haben wir als Vergleich mit implementiert (Abschnitt~\ref{sec:vergleich}).
+
+% ===========================================================================
+\section{Unsere Lösung}
+
+\subsection{Überblick}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  klasse/.style={draw,rectangle split,rectangle split parts=2,rectangle split part align={center,left},
+                 inner sep=3pt,text width=#1,fill=white},
+  klasse/.default=4.3cm,
+  erbt/.style={-{Triangle[open,length=2.4mm,width=2.4mm]},dashed},
+  nutzt/.style={-{Stealth[length=2mm]}}]
+\node[klasse=4.6cm] (ils) {\guillemotleft interface\guillemotright\\\textbf{ILernenderSpieler}
+  \nodepart{two}\textit{aus TicTacToe.jar}\\neuesSpiel(farbe, bedenkzeit)\\berechneZug(vorherigerZug, ..)\\trainieren(abbruchbedingung)\\speichereWissen / ladeWissen};
+\node[klasse=4.6cm,below=0.9cm of ils] (sp) {\textbf{Spieler}
+  \nodepart{two}brett: Brett\\lerner: TDLerner\\[2pt]berechneZug(..): bester Zug\\trainieren(..): Lernpartien};
+\node[klasse=4.9cm,right=1.3cm of sp] (td) {\textbf{TDLerner}
+  \nodepart{two}epsilon, diskont\\[2pt]wertNachZug(brett, feld, spieler)\\besterZug(brett, spieler, ..)\\spieleLernpartie()};
+\node[klasse=4.9cm,above=0.9cm of td] (bf) {\guillemotleft interface\guillemotright\\\textbf{Bewertungsfunktion}
+  \nodepart{two}wert(brett, sicht)\\lerne(brett, sicht, ziel)\\speichere / lade};
+\node[klasse=3.5cm,right=1.0cm of bf.north east,anchor=north west] (nn) {\textbf{NeuronalesNetz}
+  \nodepart{two}27--72--1, tanh\\Backpropagation};
+\node[klasse=3.5cm,below=0.5cm of nn] (wt) {\textbf{Wertetabelle}
+  \nodepart{two}HashMap\\(nur zum Vergleich)};
+\node[klasse=3.5cm,below=0.5cm of wt] (br) {\textbf{Brett}
+  \nodepart{two}9 Felder, Regeln\\kodiere(sicht)};
+\draw[erbt] (sp) -- (ils);
+\draw[nutzt] (sp) -- (td);
+\draw[nutzt] (td) -- (bf);
+\draw[erbt] (nn.west) -- (nn.west -| bf.east);
+\draw[erbt] (wt.west) -- ++(-0.5,0) |- ($(bf.east)+(0,-0.45)$);
+\draw[nutzt] (td.east) -- ++(0.35,0) |- (br.west);
+\draw[nutzt] (sp.south) -- ++(0,-0.35) -| (br.south);
+\end{tikzpicture}
+\caption{Klassen des Spielers (Paket \texttt{tictactoe.spieler.gruppex}). Gestrichelt:
+implementiert die Schnittstelle. Durchgezogen: benutzt.}
+\label{fig:klassen}
+\end{figure}
+
+Der Spieler besteht aus sechs Klassen (Abbildung~\ref{fig:klassen}):
+
+\begin{itemize}
+\item \texttt{Spieler} erfüllt die vorgegebene Schnittstelle. Er führt das eigene Brett nach und
+gibt Zugberechnung und Training an den \texttt{TDLerner} weiter.
+\item \texttt{Brett} enthält das gesamte Regelwissen: freie Felder, Sieg, volles Brett.
+\item \texttt{TDLerner} enthält den Lernprozess. Diese Klasse ist der Kern der Lösung.
+\item \texttt{Bewertungsfunktion} ist die Wertfunktion $V$. \texttt{NeuronalesNetz} ist die
+eigentliche Lösung, \texttt{Wertetabelle} die Vergleichsvariante.
+\end{itemize}
+
+Das neuronale Netz haben wir selbst geschrieben (rund 130 Zeilen), ein Framework wird nicht
+benutzt. Daneben gibt es das Unterpaket \texttt{auswertung} mit Programmen für Training, Wettkampf
+und Messungen. Diese Programme gehören nicht zum Spieler; er funktioniert ohne sie.
+
+\subsection{Was bewertet wird}
+\label{sec:bewertung}
+
+Die Bewertungsfunktion beantwortet immer dieselbe Frage: \emph{Wie gut ist diese Stellung für
+den Spieler, der gerade gezogen hat?} Der Wert liegt zwischen $-1$ (sichere Niederlage) und $+1$
+(sicherer Sieg).
+
+Die Stellung wird dem Netz dabei nicht als \enquote{X und O} gezeigt, sondern als
+\enquote{eigene und gegnerische Steine}. Je Feld gibt es drei Eingabeneuronen (eigener Stein,
+gegnerischer Stein, leer), von denen genau eines den Wert 1 hat, zusammen 27 Eingaben. Diese
+Kodierung hat einen praktischen Nutzen: Dasselbe Netz gilt für beide Farben. Der Spieler kann
+ohne weiteres Zutun mit X und mit O spielen, und jede Lernpartie liefert Lernschritte für beide
+Seiten.
+
+Das Netz hat eine verdeckte Schicht mit 72 Neuronen und ein Ausgabeneuron, alle mit dem Tangens
+hyperbolicus als Aktivierungsfunktion, insgesamt 2.089 Gewichte. Die Gewichte werden mit kleinen
+Zufallszahlen belegt. Zu Beginn ist der Spieler also \enquote{dumm}: Er bewertet jede Stellung
+mit einem zufälligen Wert nahe 0.
+
+\subsection{Die Zugwahl}
+
+Für jedes freie Feld wird der Stein probeweise gesetzt und die entstehende Stellung bewertet
+(Methode \texttt{wertNachZug}). Dabei gibt es zwei Fälle:
+
+\begin{itemize}
+\item Der Zug beendet die Partie. Dann ist der Wert durch die Regeln bekannt: $+1$ bei einem Sieg,
+$0$ bei vollem Brett. Das ist die Belohnung, mehr Vorwissen hat der Spieler nicht.
+\item Die Partie geht weiter. Dann schätzt das Netz den Wert.
+\end{itemize}
+
+Gewählt wird das Feld mit dem höchsten Wert (\texttt{besterZug}). Der Spieler schaut dabei genau
+einen eigenen Zug weit: Er bewertet die Stellungen, die er unmittelbar herstellen kann. Was der
+Gegner darauf antworten könnte, wird nicht durchgerechnet; es steckt allein in der gelernten
+Bewertung. Ein Spielbaum wird nicht aufgebaut.
+
+\subsection{Der Lernprozess}
+\label{sec:lernen}
+
+Gelernt wird in Partien des Programms gegen sich selbst (Methode \texttt{spieleLernpartie},
+Listing~\ref{lst:lernen}). Die entscheidende Überlegung:
+
+Spieler A hat gezogen und die Stellung $s$ hinterlassen. Jetzt ist B am Zug, bewertet seine
+möglichen Züge und findet als besten einen Zug mit dem Wert $w$ (aus der Sicht von B). Was für B
+gut ist, ist für A im selben Maß schlecht. Die Stellung $s$ ist für A also $-w$ wert, und genau
+dorthin wird die Schätzung des Netzes verschoben:
+\[ V(s) \;\longrightarrow\; -\gamma \cdot \max_{\text{Züge von B}} \text{wertNachZug}. \]
+Das ist die TD-Formel aus Abschnitt~2.1 mit zwei Anpassungen. Das Vorzeichen wechselt, weil
+abwechselnd zwei Gegner ziehen; die Vorlesung zeigt dieselbe Anpassung am Nim-Spiel \cite{skript}.
+Und die Belohnung taucht nicht als eigener Summand auf, weil sie in \texttt{wertNachZug} schon
+enthalten ist: Kann B sofort gewinnen, ist $w = 1$ und $s$ erhält den Zielwert $-1$.
+
+\begin{lstlisting}[style=code,caption={Eine Lernpartie (Klasse \texttt{TDLerner}, Kommentare gekürzt)},label=lst:lernen]
+public void spieleLernpartie() {
+    Brett brett = new Brett();
+    Brett vorherige = null;          // Stellung nach dem letzten Zug des Gegners
+    int spieler = Brett.KREUZ;
+    while (true) {
+        int feld = besterZug(brett, spieler, true);      // setzt auch besterWert
+        if (vorherige != null)                           // TD-Lernschritt
+            bewertung.lerne(vorherige, -spieler, -diskont * besterWert);
+        if (zufall.nextDouble() < epsilon)               // Exploration
+            feld = zufaelligerZug(brett);
+        brett.setze(feld, spieler);
+        if (brett.hatGewonnen(spieler) || brett.istVoll())
+            break;       // Endstellungen müssen nicht gelernt werden, ihr Wert steht fest
+        vorherige = brett.kopie();
+        spieler = -spieler;
+    }
+}
+\end{lstlisting}
+
+Drei Punkte dazu:
+
+\begin{itemize}
+\item \textbf{Exploration.} Mit Wahrscheinlichkeit $\varepsilon = 0{,}5$ wird statt des besten
+ein zufälliger Zug gespielt. Der Wert ist hoch, und das ist nötig: Ein späterer Gegner macht
+Züge, die das Programm selbst nie machen würde, und auch die so entstehenden Stellungen müssen
+richtig bewertet werden (Abschnitt~\ref{sec:parameter}).
+\item \textbf{Off-Policy.} Der Zielwert ist immer der Wert des \emph{besten} Zugs, auch wenn
+danach ein zufälliger gespielt wird. Die vielen Zufallszüge verfälschen die gelernten Werte
+deshalb nicht. Das entspricht dem Prinzip des Q-Learning.
+\item \textbf{Lernschritt im Netz.} \texttt{lerne} ist ein einzelner Schritt Gradientenabstieg
+(Backpropagation) für den quadratischen Fehler zwischen Ausgabe und Zielwert, mit Lernrate 0,01.
+\end{itemize}
+
+\paragraph{Ein Beispiel.} X hat zwei Steine in der oberen Reihe, O ist am Zug. Das trainierte
+Netz bewertet die sechs möglichen Züge von O so (Protokoll \texttt{protokoll\_training.txt}):
+
+\begin{center}
+\brett{X}{X}{$-0{,}06$}{$-0{,}99$}{O}{$-0{,}99$}{$-1{,}00$}{$-1{,}00$}{$-0{,}99$}
+\end{center}
+
+Nur der Zug oben rechts wird neutral bewertet, alle anderen als sicher verloren. O blockiert also
+die Reihe, obwohl im Programm nirgends steht, dass man eine Dreierreihe verhindern muss. Gelernt
+wurde das in zwei Stufen: Zuerst hat das Netz gelernt, dass eine Stellung, in der der Gegner
+sofort gewinnen kann, $-1$ wert ist (Zielwert $-1 \cdot 1$). Danach ergibt sich für die Stellung
+davor, dass nur der blockierende Zug nicht zu einer solchen Stellung führt.
+
+\subsection{Spielen, Speichern und Laden}
+
+Im Wettkampf ruft das Rahmenprogramm \texttt{berechneZug} auf. Der Spieler trägt den Zug des
+Gegners in sein Brett ein (auf dem eigenen Brett sind die eigenen Steine immer $+1$, die des
+Gegners $-1$) und spielt den am höchsten bewerteten Zug, ohne Zufall. Ein Zug des Gegners auf ein
+besetztes Feld löst eine \texttt{IllegalerZugException} aus.
+
+\texttt{trainieren} spielt Lernpartien, bis die Abbruchbedingung erfüllt ist; eine Iteration ist
+eine Partie. \texttt{speichereWissen} schreibt die Gewichte des Netzes in eine Textdatei,
+\texttt{ladeWissen} liest sie wieder ein. Der Konstruktor \texttt{new Spieler(name)} lädt das
+mitgelieferte, mit einer Million Partien trainierte Netz (\texttt{wissen.txt}, liegt neben der
+Klasse), sodass der Spieler sofort einsatzbereit ist. Einen untrainierten Spieler liefert
+\texttt{Spieler.untrainiert(name, startwert)}.
+
+% ===========================================================================
+\section{Nachweis: Das Programm lernt}
+\label{sec:nachweis}
+
+\subsection{Wettkampf gegen den Zufallsspieler}
+
+Die Klasse \texttt{Wettkampf} aus dem Rahmenprogramm lässt den Spieler vor und nach dem Training
+je 2.000 Partien gegen den \texttt{Zufallsspieler} spielen, die Hälfte davon mit X. Mit unserem
+(zunächst untrainierten) Spieler ergab ein Lauf (Auszug aus \texttt{protokoll\_wettkampf.txt}):
+
+\begin{lstlisting}[style=ausgabe]
+Vor dem Training
+Gewinne Zufall: 744. Gewinne Lernender Spieler: 902. Unentschieden: 354
+
+Starte Training mit 200000 Iterationen. Bitte haben Sie etwas Geduld!
+Training beendet. Gesamtdauer in Sekunden: 15
+Gewinne Zufall: 13. Gewinne Lernender Spieler: 1839. Unentschieden: 148
+\end{lstlisting}
+
+Die Zahl der Niederlagen sinkt von 744 auf 13, die der Siege steigt von 902 auf 1.839. Der
+\texttt{Zufallsspieler} hat keinen festen Zufallsstartwert, bei einer Wiederholung weichen die
+Zahlen deshalb leicht ab.
+
+\subsection{Lernkurve}
+
+Für eine genauere Messung (Programm \texttt{Lernnachweis}) haben wir fünf Spieler mit
+verschiedenen Zufallsstartwerten trainiert und nach festen Partienzahlen gemessen. Der Gegner
+ist ein Zufallsgegner mit festem Startwert, gespielt werden je 5.000 Partien als X und als O.
+Abbildung~\ref{fig:lernkurve} zeigt links den Anteil verlorener Partien.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.49\textwidth,height=5.6cm,
+  xtick=data,xticklabels={0,1T,2T,5T,10T,20T,50T,100T,200T,500T,1M},
+  x tick label style={font=\scriptsize,rotate=45,anchor=east},y tick label style={font=\scriptsize},
+  xlabel={Trainingspartien},ylabel={verlorene Partien in \%},label style={font=\footnotesize},
+  ymin=0,ymax=45,legend style={font=\scriptsize,draw=none,at={(0.98,0.97)},anchor=north east},
+  title={Niederlagen gegen den Zufallsgegner},title style={font=\footnotesize\bfseries},
+  axis lines=left,ymajorgrids,grid style={gray!25}]
+\addplot[blau,thick,mark=*,mark size=1.3pt] table[x expr=\coordindex,y=x_niederlage]{\netz};
+\addplot[orange,thick,mark=square*,mark size=1.3pt] table[x expr=\coordindex,y=o_niederlage]{\netz};
+\addplot[blau,dashed,mark=o,mark size=1.3pt] table[x expr=\coordindex,y=x_niederlage]{\tabelle};
+\addplot[orange,dashed,mark=square,mark size=1.3pt] table[x expr=\coordindex,y=o_niederlage]{\tabelle};
+\legend{Netz als X,Netz als O,Tabelle als X,Tabelle als O}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.49\textwidth,height=5.6cm,
+  xtick=data,xticklabels={0,1T,2T,5T,10T,20T,50T,100T,200T,500T,1M},
+  x tick label style={font=\scriptsize,rotate=45,anchor=east},y tick label style={font=\scriptsize},
+  xlabel={Trainingspartien},ylabel={Zugfolgen mit Niederlage},label style={font=\footnotesize},
+  ymin=0,ymax=400,legend style={font=\scriptsize,draw=none,at={(0.98,0.97)},anchor=north east},
+  title={Niederlagen gegen alle denkbaren Gegner},title style={font=\footnotesize\bfseries},
+  axis lines=left,ymajorgrids,grid style={gray!25}]
+\addplot[black,thick,mark=*,mark size=1.3pt] table[x expr=\coordindex,y=verlustfolgen_mittel]{\netz};
+\addplot[grau,dashed,mark=o,mark size=1.3pt] table[x expr=\coordindex,y=verlustfolgen_mittel]{\tabelle};
+\legend{Netz,Tabelle}
+\end{axis}
+\end{tikzpicture}
+\caption{Lernkurven, Mittelwerte über fünf Zufallsstartwerte (T = Tausend, M = Million). Daten:
+\texttt{ergebnisse/lernkurve\_netz.csv} und \texttt{lernkurve\_tabelle.csv}}
+\label{fig:lernkurve}
+\end{figure}
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{als X (beginnt)} & \multicolumn{3}{c}{als O (zieht nach)} & \multicolumn{2}{c}{alle Gegner}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}
+Partien & Sieg & Remis & Niederl. & Sieg & Remis & Niederl. & Verlustf. & unschlagbar\\
+\midrule
+0 & 80,4 & 6,3 & 13,35 & 52,9 & 6,2 & 40,88 & 367,0 & 0 von 5\\
+2.000 & 93,8 & 1,7 & 4,47 & 73,1 & 4,2 & 22,70 & 181,6 & 0 von 5\\
+5.000 & 93,0 & 2,1 & 4,94 & 70,9 & 4,5 & 24,52 & 199,6 & 0 von 5\\
+10.000 & 91,5 & 5,8 & 2,72 & 65,8 & 16,8 & 17,40 & 140,0 & 0 von 5\\
+50.000 & 96,2 & 3,8 & 0,00 & 83,6 & 13,6 & 2,83 & 22,8 & 0 von 5\\
+200.000 & 98,0 & 2,0 & 0,00 & 87,5 & 12,0 & 0,52 & 4,4 & 0 von 5\\
+500.000 & 98,7 & 1,3 & 0,00 & 89,4 & 10,6 & 0,07 & 0,8 & 3 von 5\\
+1.000.000 & 98,0 & 2,0 & 0,00 & 87,8 & 12,2 & 0,00 & 0,0 & 5 von 5\\
+\bottomrule
+\end{tabular}
+\caption{Neuronales Netz gegen den Zufallsgegner (Anteile in \%, je 5.000 Partien) und gegen
+alle denkbaren Gegner (Verlustf.\ = Zugfolgen des Gegners, gegen die der Spieler verliert),
+Mittelwerte über fünf Startwerte. Auszug aus
+\texttt{protokoll\_lernnachweis.txt}}
+\label{tab:lernkurve}
+\end{table}
+
+Das Programm lernt eindeutig (Tabelle~\ref{tab:lernkurve}). Als nachziehender Spieler verliert
+der untrainierte Spieler 40,9~\% der Partien gegen einen Zufallsgegner, nach 200.000
+Trainingspartien 0,5~\% und nach einer Million keine einzige von 25.000. Als anziehender Spieler
+sinkt der Anteil von 13,4~\% auf 0. Bei 5.000 Partien je Messung liegt die statistische
+Unsicherheit eines Anteils bei höchstens $\pm 1{,}4$ Prozentpunkten (95~\%); die beobachteten
+Unterschiede sind um ein Vielfaches größer und treten bei allen fünf Startwerten auf.
+
+Zwei Beobachtungen sind erklärungsbedürftig:
+
+\begin{itemize}
+\item \textbf{Der untrainierte Spieler gewinnt als X schon 80~\% der Partien.} Ein reiner
+Zufallsspieler käme als X gegen einen Zufallsspieler nur auf 58,5~\% (berechnet in
+\texttt{Zustandszaehler}). Der Unterschied kommt daher,
+dass unser Spieler von Anfang an weiß, wann ein Zug die Partie gewinnt, und einen solchen Zug
+deshalb nimmt. Das ist das erlaubte Regelwissen. Alles andere, insbesondere das Verhindern
+gegnerischer Reihen, muss er lernen; daher die hohe Niederlagenquote als O.
+\item \textbf{Die Siegquote steigt am Ende nicht mehr.} Gegen fehlerfreies Spiel ist nur ein
+Unentschieden möglich. Der Spieler optimiert, nicht zu verlieren, und nicht, die Fehler eines
+Zufallsgegners möglichst oft zu provozieren.
+\end{itemize}
+
+\subsection{Kann der Spieler noch verlieren?}
+
+Ein Zufallsgegner ist ein schwacher Maßstab: Er findet einen Fehler des Spielers nur mit Glück.
+Wir haben deshalb zusätzlich ein Prüfprogramm geschrieben (\texttt{Vollpruefung}), das die
+fertige Strategie gegen \emph{jede} mögliche Zugfolge eines Gegners antreten lässt und die
+verlorenen Partien zählt. Dieses Programm durchläuft dafür alle Antworten des Gegners; es ist ein
+reines Messwerkzeug, das der Spieler weder beim Lernen noch beim Spielen benutzt.
+
+Das Ergebnis steht rechts in Abbildung~\ref{fig:lernkurve} und in den letzten Spalten von
+Tabelle~\ref{tab:lernkurve}: Der untrainierte Spieler verliert im Mittel gegen 367 Zugfolgen,
+nach 200.000 Partien gegen 4,4 und nach einer Million Partien bei allen fünf Startwerten gegen
+keine mehr. Das ausgelieferte Netz (Startwert 1, eine Million Partien, Trainingsdauer 74
+Sekunden) erreicht:
+
+\begin{lstlisting}[style=ausgabe]
+Alle Zugfolgen eines Gegners, Spieler als X:  94 Partien,  89 Siege,   5 Remis, 0 Niederlagen
+Alle Zugfolgen eines Gegners, Spieler als O: 473 Partien, 372 Siege, 101 Remis, 0 Niederlagen
+\end{lstlisting}
+
+Der ausgelieferte Spieler ist damit nicht zu schlagen, egal wie der Gegner spielt.
+
+\subsection{Vergleich mit der Wertetabelle}
+\label{sec:vergleich}
+
+Die gestrichelten Linien in Abbildung~\ref{fig:lernkurve} zeigen dieselben Messungen, wenn die
+Bewertungsfunktion eine Tabelle ist (ein Eintrag je Stellung, Lernrate 0,2), bei sonst
+identischem Lernprozess. Die Tabelle ist bei allen fünf Startwerten schon nach 20.000 Partien
+unschlagbar, das Netz braucht dafür zwischen 500.000 und einer Million Partien. Das bestätigt die
+Einschätzung aus Abschnitt~\ref{sec:nn}: Bei einem so kleinen Zustandsraum ist die Tabelle das
+einfachere und schnellere Mittel. Der Vorteil des Netzes liegt woanders: Es kommt mit 2.089
+Gewichten aus, und seine Größe hängt nicht von der Zahl der Zustände ab.
+
+\subsection{Wahl der Parameter}
+\label{sec:parameter}
+
+Größe der verdeckten Schicht, $\varepsilon$ und Lernrate haben wir in einer kleinen Versuchsreihe
+bestimmt (\texttt{Parameterstudie}: je Einstellung drei Startwerte und 200.000 Partien, Gütemaß
+ist die Zahl der Zugfolgen mit Niederlage). Tabelle~\ref{tab:parameter} zeigt die Mittelwerte.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{rrrrrr}
+\toprule
+verdeckte Neuronen & $\varepsilon=0{,}1$ & $\varepsilon=0{,}3$ & $\varepsilon=0{,}5$ & $\varepsilon=0{,}7$ & $\varepsilon=1{,}0$\\
+\midrule
+9 & 171,0 & 69,7 & 25,0 & 24,3 & 53,7\\
+18 & 100,0 & 24,3 & 6,7 & 6,7 & 12,0\\
+36 & 118,0 & 12,0 & 6,7 & 7,3 & 16,0\\
+72 & 118,0 & 1,3 & 5,7 & 8,7 & 8,0\\
+144 & 176,7 & 0,7 & 1,3 & 7,3 & 10,7\\
+\bottomrule
+\end{tabular}
+\caption{Zugfolgen mit Niederlage nach 200.000 Trainingspartien, Lernrate 0,01, Mittel über drei
+Startwerte (\texttt{ergebnisse/parameterstudie.csv})}
+\label{tab:parameter}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Exploration ist der wichtigste Parameter.} Mit $\varepsilon = 0{,}1$ bleibt der
+Spieler bei jeder Netzgröße schwach (über 100 Zugfolgen mit Niederlage). Er spielt dann fast nur
+gegen seine eigene, bald recht gute Strategie und sieht die Stellungen nie, in die ihn ein
+schwacher oder ungewöhnlicher Gegner bringt. Rein zufälliges Spiel ($\varepsilon = 1$) ist
+ebenfalls schlechter, weil dann die für gutes Spiel wichtigen Stellungen zu selten vorkommen.
+\item \textbf{Netzgröße.} Neun verdeckte Neuronen reichen nicht aus. Ab 18 Neuronen sind die
+Unterschiede bei $\varepsilon \geq 0{,}5$ klein, bei $\varepsilon = 0{,}3$ schneiden die größeren
+Netze besser ab.
+\item \textbf{Lernrate} (bei 72 Neuronen und $\varepsilon = 0{,}5$): 0,002 ergibt 8,7 Zugfolgen
+mit Niederlage, 0,005 ergibt 4,7, 0,01 ergibt 5,7, 0,02 ergibt 6,7 und 0,05 ergibt 17,7.
+\end{itemize}
+
+Gewählt haben wir 72 Neuronen, $\varepsilon = 0{,}5$ und die Lernrate 0,01. Nach dieser Tabelle
+wäre $\varepsilon = 0{,}3$ bei 72 und 144 Neuronen etwas besser gewesen. Die Unterschiede in
+diesem Bereich sind bei nur drei Startwerten aber kaum größer als die Streuung zwischen den
+Startwerten, und für unsere Einstellung ist mit dem Lernnachweis belegt, dass sie nach einer
+Million Partien bei allen fünf Startwerten einen unschlagbaren Spieler ergibt.
+
+% ===========================================================================
+\section{Fazit, Probleme und Erweiterungen}
+
+Der Spieler lernt Tic-Tac-Toe allein aus Partien gegen sich selbst. Er kennt nur die erlaubten
+Züge und das Ergebnis einer beendeten Partie; ein neuronales Netz mit 2.089 Gewichten bewertet
+die Stellungen, gelernt wird mit TD-Learning. Nach einer Million Lernpartien (gut eine Minute
+Rechenzeit) verliert er gegen keinen Gegner mehr, weder mit X noch mit O.
+
+\paragraph{Festgestellte Probleme}
+
+\begin{itemize}
+\item \textbf{Unvollständige JAR-Datei.} Die uns vorliegende \texttt{TicTacToe.jar} enthält nur
+die Schnittstellen, die beiden Beispielspieler und \texttt{Wettkampf}. Die Klassen
+\texttt{TicTacToe}, \texttt{Farbe}, \texttt{Zug}, \texttt{Spielfeld}, \texttt{Spielstand},
+\texttt{IllegalerZugException} und \texttt{AbbruchNachIterationen} fehlen. Wir haben sie nach dem
+Javadoc nachgebaut und in einem eigenen Quellordner (\texttt{rahmen\_ersatz}) abgelegt, der
+gelöscht werden kann, sobald die vollständige Bibliothek vorliegt. Unser Spieler benutzt davon
+nur \texttt{Farbe}, \texttt{Zug} und \texttt{IllegalerZugException}.
+\item \textbf{Zu wenig Exploration.} Die erste Version mit $\varepsilon = 0{,}1$ lernte
+langsam und blieb als O schwach (Abschnitt~\ref{sec:parameter}). Erst der Vergleich mit der
+Wertetabelle zeigte, dass der Lernprozess selbst richtig war und das Problem bei Exploration und
+Netz lag.
+\item \textbf{Das Netz lernt langsam und unruhig.} Es braucht 25- bis 50-mal so viele Partien
+wie die Tabelle. Zwischen 2.000 und 5.000 Partien wird der Spieler vorübergehend sogar etwas
+schlechter (Tabelle~\ref{tab:lernkurve}), weil jeder Lernschritt auch die Bewertung anderer
+Stellungen verändert. Die
+200.000 Iterationen aus der Klasse \texttt{Wettkampf} reichen für einen sehr guten, aber noch
+nicht für einen unschlagbaren Spieler.
+\item \textbf{Die Bewertungen sind nicht exakt.} Die neun Eröffnungszüge müssten alle den Wert 0
+haben (unentschieden bei fehlerfreiem Spiel); das Netz liefert Werte zwischen $-0{,}15$ und
+$+0{,}16$. Für die Zugwahl genügt das, weil es nur darauf ankommt, verlorene Stellungen von den
+übrigen zu unterscheiden.
+\item \textbf{Der Zufallsgegner ist ein schwacher Maßstab.} Null Niederlagen gegen ihn beweisen
+nicht, dass der Spieler fehlerfrei ist. Deshalb die zusätzliche Prüfung gegen alle Zugfolgen.
+\end{itemize}
+
+\paragraph{Mögliche Erweiterungen}
+
+\begin{itemize}
+\item \textbf{Symmetrien nutzen.} Jede Stellung hat bis zu acht gleichwertige Drehungen und
+Spiegelungen. Lernt man sie mit, sinkt die Zahl der verschiedenen Stellungen von 5.478 auf 765,
+das Training sollte entsprechend schneller werden.
+\item \textbf{Lernbeispiele wiederverwenden} (Experience Replay \cite{mnih}): Stellungen und
+Zielwerte speichern und mehrfach in zufälliger Reihenfolge lernen. Das macht das Lernen des
+Netzes ruhiger.
+\item \textbf{Exploration und Lernrate im Verlauf senken,} um am Anfang viel auszuprobieren und
+am Ende die Werte zu festigen. Die Schnittstelle verrät allerdings nicht, wie lange das Training
+dauern wird.
+\item \textbf{Q-Learning-Netz} mit neun Ausgabeneuronen, eines je Feld, wie in der Vorlesung für
+das Nim-Spiel beschrieben \cite{skript}. Dann genügt eine Netzberechnung je Zug.
+\item \textbf{Größere Spiele} wie Vier gewinnt oder Othello. Dort ist eine Tabelle nicht mehr
+möglich, der Lernprozess aus Abschnitt~\ref{sec:lernen} bliebe derselbe.
+\end{itemize}
+
+% ===========================================================================
+\begin{thebibliography}{9}
+\bibitem{mnih} Mnih, V. et al.: Human-level control through deep reinforcement learning. In: Nature
+518 (2015), S.~529--533.
+\bibitem{skript} Priemer, J.: Maschinelles Lernen, Kapitel~7: Bestärkendes Lernen.
+Vorlesungsunterlagen, Westfälische Hochschule, Stand 11.11.2026.
+\bibitem{rumelhart} Rumelhart, D. E.; Hinton, G. E.; Williams, R. J.: Learning representations by
+back-propagating errors. In: Nature 323 (1986), S.~533--536.
+\bibitem{silver} Silver, D. et al.: A general reinforcement learning algorithm that masters chess,
+shogi, and Go through self-play. In: Science 362 (2018), Nr.~6419, S.~1140--1144.
+\bibitem{sutton} Sutton, R. S.; Barto, A. G.: Reinforcement Learning: An Introduction. 2. Auflage,
+MIT Press, Cambridge (MA) 2018.
+\bibitem{tesauro} Tesauro, G.: Temporal Difference Learning and TD-Gammon. In: Communications of
+the ACM 38 (1995), Nr.~3, S.~58--68.
+\bibitem{watkins} Watkins, C. J. C. H.; Dayan, P.: Q-learning. In: Machine Learning 8 (1992),
+S.~279--292.
+\end{thebibliography}
+
+\end{document}

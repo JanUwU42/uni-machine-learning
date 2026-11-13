@@ -4,9 +4,9 @@
 #   public/bilder_hell/  helle Abbildungen aus ergebnisse/ (dieselben wie in der Ausarbeitung)
 set -e
 cd "$(dirname "$0")/.."
-D=material/DatenDataMiningAufgabe
+D=../material/DatenDataMiningAufgabe
 Z=praesentation/.bilder_mocha
-PY=.venv/bin/python
+PY=../.venv/bin/python
 export BETRUG_STIL=mocha
 $PY analyse/01_exploration.py $D/DMAufgabeTrainingsdaten.csv $D/DMAufgabeKlassifizierungsdaten.csv $Z > /dev/null
 $PY analyse/03_training.py $D/DMAufgabeTrainingsdaten.csv $Z > /dev/null
