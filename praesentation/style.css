@@ -1,5 +1,26 @@
-/* Catppuccin Mocha – https://catppuccin.com/palette */
+/* Zwei Farbschemata – https://catppuccin.com/palette
+   hell:   Catppuccin Latte (für Beamer in hellen Räumen), Hintergrund wie die hellen Abbildungen
+   dunkel: Catppuccin Mocha
+   Umschalten im Browser über den Hell/Dunkel-Schalter von Slidev, beim Export über --dark. */
 :root {
+  --ctp-base: #fcfcfb;
+  --ctp-mantle: #eff1f5;
+  --ctp-crust: #dce0e8;
+  --ctp-surface0: #e6e9ef;
+  --ctp-surface1: #bcc0cc;
+  --ctp-overlay1: #8c8fa1;
+  --ctp-text: #2b2d3f;
+  --ctp-subtext1: #5c5f77;
+  --ctp-subtext0: #6c6f85;
+  --ctp-mauve: #7c3fd6;
+  --ctp-lavender: #4f5fd0;
+  --ctp-blue: #1e66f5;
+  --ctp-peach: #c2410c;
+  --ctp-green: #2f7d1f;
+  --slidev-theme-primary: #7c3fd6;
+}
+
+html.dark {
   --ctp-base: #1e1e2e;
   --ctp-mantle: #181825;
   --ctp-crust: #11111b;
@@ -16,6 +37,11 @@
   --ctp-green: #a6e3a1;
   --slidev-theme-primary: #cba6f7;
 }
+
+/* Abbildungen passend zum Farbschema (Komponente Bild.vue) */
+.bild-dunkel { display: none; }
+html.dark .bild-hell { display: none; }
+html.dark .bild-dunkel { display: block; }
 
 .slidev-layout {
   background: var(--ctp-base);

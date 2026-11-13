@@ -1,9 +1,10 @@
 {
   "verfahren": "Random Forest",
-  "schwellenwert": 0.52,
-  "cv_f1": 0.2630246020260492,
-  "anzahl_ja": 2478,
+  "ausgleich": false,
+  "schwellenwert": 0.12,
+  "cv_f1": 0.27209030751265084,
+  "anzahl_ja": 2246,
   "anzahl_gesamt": 20000,
-  "anteil_ja": 0.1239,
-  "cv_anteil_ja": 0.12606666666666666
+  "anteil_ja": 0.1123,
+  "cv_anteil_ja": 0.11306666666666666
 }

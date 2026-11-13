@@ -49,7 +49,7 @@ def zellen_schrift(anteil: float) -> str:
     return _SCHRIFT_DUNKLE_ZELLE if anteil > 0.6 else TINTE
 
 
-VERFAHREN_FARBE = {"Entscheidungsbaum": BLAU, "Random Forest": ORANGE, "Neuronales Netz": AQUA}
+VERFAHREN_FARBE = {"Logistische Regression": BLAU, "Random Forest": ORANGE, "Neuronales Netz": AQUA}
 
 plt.rcParams.update({
     "font.family": "sans-serif",

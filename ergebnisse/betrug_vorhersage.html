@@ -7802,7 +7802,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="Teilaufgabe-d)-%E2%80%93-Vorhersage-von-TARGET_BETRUG-f%C3%BCr-die-Klassifizierungsdaten">Teilaufgabe d) – Vorhersage von TARGET_BETRUG für die Klassifizierungsdaten<a class="anchor-link" href="#Teilaufgabe-d)-%E2%80%93-Vorhersage-von-TARGET_BETRUG-f%C3%BCr-die-Klassifizierungsdaten">¶</a></h1><p>Dieses Notebook zeigt den in Teil d) durchgeführten Prozess Schritt für Schritt. Es verwendet dieselben Module (<code>features.py</code>, <code>modelle.py</code>) wie die Skripte <code>01</code>–<code>03</code>.</p>
+<h1 id="Teilaufgabe-d)-%E2%80%93-Vorhersage-von-TARGET_BETRUG-f%C3%BCr-die-Klassifizierungsdaten">Teilaufgabe d) – Vorhersage von TARGET_BETRUG für die Klassifizierungsdaten<a class="anchor-link" href="#Teilaufgabe-d)-%E2%80%93-Vorhersage-von-TARGET_BETRUG-f%C3%BCr-die-Klassifizierungsdaten">¶</a></h1><p>Dieses Notebook zeigt den in Teil d) durchgeführten Prozess Schritt für Schritt. Es verwendet dieselben Module (<code>features.py</code>, <code>modelle.py</code>) wie die Skripte <code>01</code>–<code>04</code>.</p>
 </div>
 </div>
 </div>
@@ -7825,13 +7825,12 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">warnings</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">StratifiedKFold</span><span class="p">,</span> <span class="n">cross_val_predict</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">f1_score</span><span class="p">,</span> <span class="n">confusion_matrix</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">features</span><span class="w"> </span><span class="kn">import</span> <span class="n">lade_daten</span><span class="p">,</span> <span class="n">ZIEL</span><span class="p">,</span> <span class="n">SCHLUESSEL</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">modelle</span><span class="w"> </span><span class="kn">import</span> <span class="n">baue_modell</span><span class="p">,</span> <span class="n">SEED</span>
-<span class="n">warnings</span><span class="o">.</span><span class="n">filterwarnings</span><span class="p">(</span><span class="s2">"ignore"</span><span class="p">)</span>
 
 <span class="n">train</span> <span class="o">=</span> <span class="n">lade_daten</span><span class="p">(</span><span class="s2">"../material/DatenDataMiningAufgabe/DMAufgabeTrainingsdaten.csv"</span><span class="p">)</span>
 <span class="n">neu</span>   <span class="o">=</span> <span class="n">lade_daten</span><span class="p">(</span><span class="s2">"../material/DatenDataMiningAufgabe/DMAufgabeKlassifizierungsdaten.csv"</span><span class="p">)</span>
@@ -7865,7 +7864,7 @@ Klassifizierungsdaten:  (20000, 43)
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Schritt-2-%E2%80%93-Gew%C3%A4hltes-Verfahren:-Random-Forest-mit-Klassengewichten">Schritt 2 – Gewähltes Verfahren: Random Forest mit Klassengewichten<a class="anchor-link" href="#Schritt-2-%E2%80%93-Gew%C3%A4hltes-Verfahren:-Random-Forest-mit-Klassengewichten">¶</a></h2><p>Die Pipeline enthält die Aufbereitung (inkl. Umformung der Spalten <code>ANUMMER_01</code>–<code>ANUMMER_10</code>) und den Klassifikator. <code>class_weight="balanced_subsample"</code> ist die Verbesserungsmaßnahme aus Teil c).</p>
+<h2 id="Schritt-2-%E2%80%93-Gew%C3%A4hltes-Verfahren-aus-Teil-c)">Schritt 2 – Gewähltes Verfahren aus Teil c)<a class="anchor-link" href="#Schritt-2-%E2%80%93-Gew%C3%A4hltes-Verfahren-aus-Teil-c)">¶</a></h2><p>Die Auswahl (Verfahren, mit oder ohne Klassenausgleich) wurde in <code>03_training.py</code> per Kreuzvalidierung getroffen und steht in <code>ergebnisse/auswahl.json</code>. Die Pipeline enthält die Aufbereitung (inkl. Umformung der Spalten <code>ANUMMER_01</code>–<code>ANUMMER_10</code>) und den Klassifikator. Die Verbesserungsmaßnahme aus Teil c) – der angepasste Schwellenwert – folgt in Schritt 4.</p>
 </div>
 </div>
 </div>
@@ -7877,9 +7876,9 @@ Klassifizierungsdaten:  (20000, 43)
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">verfahren</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"../ergebnisse/auswahl.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))[</span><span class="s2">"verfahren"</span><span class="p">]</span>
-<span class="n">modell</span> <span class="o">=</span> <span class="n">baue_modell</span><span class="p">(</span><span class="n">verfahren</span><span class="p">,</span> <span class="n">ausgleich</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Verfahren:"</span><span class="p">,</span> <span class="n">verfahren</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">auswahl</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"../ergebnisse/auswahl.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+<span class="n">modell</span> <span class="o">=</span> <span class="n">baue_modell</span><span class="p">(</span><span class="n">auswahl</span><span class="p">[</span><span class="s2">"verfahren"</span><span class="p">],</span> <span class="n">ausgleich</span><span class="o">=</span><span class="n">auswahl</span><span class="p">[</span><span class="s2">"ausgleich"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Verfahren:"</span><span class="p">,</span> <span class="n">auswahl</span><span class="p">[</span><span class="s2">"verfahren"</span><span class="p">],</span> <span class="s2">"| Klassenausgleich:"</span><span class="p">,</span> <span class="s2">"ja"</span> <span class="k">if</span> <span class="n">auswahl</span><span class="p">[</span><span class="s2">"ausgleich"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"nein"</span><span class="p">)</span>
 <span class="n">modell</span>
 </pre></div>
 </div>
@@ -7893,7 +7892,7 @@ Klassifizierungsdaten:  (20000, 43)
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Verfahren: Random Forest
+<pre>Verfahren: Random Forest | Klassenausgleich: nein
 </pre>
 </div>
 </div>
@@ -8607,8 +8606,7 @@ a.param-doc-link::before {
 }
 </style><body><div class="sk-top-container sk-global" id="sk-container-id-1" tabindex="0"><div class="sk-text-repr-fallback"><pre>Pipeline(steps=[('aufbereitung', Aufbereitung(artikel_risiko=False)),
                 ('modell',
-                 RandomForestClassifier(class_weight='balanced_subsample',
-                                        min_samples_leaf=20, n_estimators=300,
+                 RandomForestClassifier(min_samples_leaf=20, n_estimators=300,
                                         n_jobs=-1, random_state=42))])</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br/>On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden=""><div class="sk-item sk-dashed-wrapped"><div class="sk-label-container"><div class="sk-label sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually sk-global" id="sk-estimator-id-1" type="checkbox"/><label class="sk-toggleable__label sk-toggleable__label-arrow" for="sk-estimator-id-1"><div><div>Pipeline</div></div><div><span class="sk-estimator-doc-link">i<span>Not fitted</span></span></div></label><div class="sk-toggleable__content" data-param-prefix="">
 <div class="estimator-table">
 <details>
@@ -8718,18 +8716,6 @@ a.param-doc-link::before {
 </a>
 </td>
 <td class="value">42</td>
-</tr>
-<tr class="user-set">
-<td><button aria-label="Copy class_weight to clipboard" class="copy-paste-icon" onclick="copyToClipboard('class_weight',
-                          this.parentElement.nextElementSibling)" type="button"></button></td>
-<td class="param">
-<a class="param-doc-link" href="https://scikit-learn.org/1.9/modules/generated/sklearn.ensemble.RandomForestClassifier.html#:~:text=class_weight,-%7B%22balanced%22%2C%20%22balanced_subsample%22%7D%2C%20dict%20or%20list%20of%20dicts%2C%20%20%20%20%20%20%20%20%20%20%20%20%20default%3DNone" rel="noreferrer" style="anchor-name: --doc-link-class_weight;" target="_blank">
-            class_weight
-            <span class="param-doc-description" style="position-anchor: --doc-link-class_weight;">
-            class_weight: {"balanced", "balanced_subsample"}, dict or list of dicts,             default=None<br/><br/>Weights associated with classes in the form ``{class_label: weight}``.<br/>If not given, all classes are supposed to have weight one. For<br/>multi-output problems, a list of dicts can be provided in the same<br/>order as the columns of y.<br/><br/>Note that for multioutput (including multilabel) weights should be<br/>defined for each class of every column in its own dict. For example,<br/>for four-class multilabel classification weights should be<br/>[{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of<br/>[{1:1}, {2:5}, {3:1}, {4:1}].<br/><br/>The "balanced" mode uses the values of y to automatically adjust<br/>weights inversely proportional to class frequencies in the input data<br/>as ``n_samples / (n_classes * np.bincount(y))``<br/><br/>The "balanced_subsample" mode is the same as "balanced" except that<br/>weights are computed based on the bootstrap sample for every tree<br/>grown.<br/><br/>For multi-output, the weights of each column of y will be multiplied.<br/><br/>Note that these weights will be multiplied with sample_weight (passed<br/>through the fit method) if sample_weight is specified.</span>
-</a>
-</td>
-<td class="value">'balanced_subsample'</td>
 </tr>
 <tr class="default">
 <td><button aria-label="Copy criterion to clipboard" class="copy-paste-icon" onclick="copyToClipboard('criterion',
@@ -8862,6 +8848,18 @@ a.param-doc-link::before {
 </a>
 </td>
 <td class="value">False</td>
+</tr>
+<tr class="default">
+<td><button aria-label="Copy class_weight to clipboard" class="copy-paste-icon" onclick="copyToClipboard('class_weight',
+                          this.parentElement.nextElementSibling)" type="button"></button></td>
+<td class="param">
+<a class="param-doc-link" href="https://scikit-learn.org/1.9/modules/generated/sklearn.ensemble.RandomForestClassifier.html#:~:text=class_weight,-%7B%22balanced%22%2C%20%22balanced_subsample%22%7D%2C%20dict%20or%20list%20of%20dicts%2C%20%20%20%20%20%20%20%20%20%20%20%20%20default%3DNone" rel="noreferrer" style="anchor-name: --doc-link-class_weight;" target="_blank">
+            class_weight
+            <span class="param-doc-description" style="position-anchor: --doc-link-class_weight;">
+            class_weight: {"balanced", "balanced_subsample"}, dict or list of dicts,             default=None<br/><br/>Weights associated with classes in the form ``{class_label: weight}``.<br/>If not given, all classes are supposed to have weight one. For<br/>multi-output problems, a list of dicts can be provided in the same<br/>order as the columns of y.<br/><br/>Note that for multioutput (including multilabel) weights should be<br/>defined for each class of every column in its own dict. For example,<br/>for four-class multilabel classification weights should be<br/>[{0: 1, 1: 1}, {0: 1, 1: 5}, {0: 1, 1: 1}, {0: 1, 1: 1}] instead of<br/>[{1:1}, {2:5}, {3:1}, {4:1}].<br/><br/>The "balanced" mode uses the values of y to automatically adjust<br/>weights inversely proportional to class frequencies in the input data<br/>as ``n_samples / (n_classes * np.bincount(y))``<br/><br/>The "balanced_subsample" mode is the same as "balanced" except that<br/>weights are computed based on the bootstrap sample for every tree<br/>grown.<br/><br/>For multi-output, the weights of each column of y will be multiplied.<br/><br/>Note that these weights will be multiplied with sample_weight (passed<br/>through the fit method) if sample_weight is specified.</span>
+</a>
+</td>
+<td class="value">None</td>
 </tr>
 <tr class="default">
 <td><button aria-label="Copy ccp_alpha to clipboard" class="copy-paste-icon" onclick="copyToClipboard('ccp_alpha',
@@ -9250,7 +9248,7 @@ forceTheme('sk-container-id-1');</script></body>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Schritt-4-%E2%80%93-Schwellenwert-per-5-facher-Kreuzvalidierung-bestimmen">Schritt 4 – Schwellenwert per 5-facher Kreuzvalidierung bestimmen<a class="anchor-link" href="#Schritt-4-%E2%80%93-Schwellenwert-per-5-facher-Kreuzvalidierung-bestimmen">¶</a></h2><p>Jede Trainingsbestellung erhält einen Score von einem Modell, das sie nicht gesehen hat. Gewählt wird der Schwellenwert mit dem höchsten F1-Score.</p>
+<h2 id="Schritt-4-%E2%80%93-Verbesserungsma%C3%9Fnahme:-Schwellenwert-per-5-facher-Kreuzvalidierung-bestimmen">Schritt 4 – Verbesserungsmaßnahme: Schwellenwert per 5-facher Kreuzvalidierung bestimmen<a class="anchor-link" href="#Schritt-4-%E2%80%93-Verbesserungsma%C3%9Fnahme:-Schwellenwert-per-5-facher-Kreuzvalidierung-bestimmen">¶</a></h2><p>Jede Trainingsbestellung erhält eine Betrugswahrscheinlichkeit von einem Modell, das sie nicht gesehen hat. Gewählt wird der Schwellenwert mit dem höchsten F1-Score (statt der üblichen 0,5).</p>
 </div>
 </div>
 </div>
@@ -9264,7 +9262,7 @@ forceTheme('sk-container-id-1');</script></body>
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">cv</span> <span class="o">=</span> <span class="n">StratifiedKFold</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">shuffle</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">SEED</span><span class="p">)</span>
 <span class="n">p_oof</span> <span class="o">=</span> <span class="n">cross_val_predict</span><span class="p">(</span><span class="n">modell</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="n">cv</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"predict_proba"</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
-<span class="n">kandidaten</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.05</span><span class="p">,</span> <span class="mf">0.951</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
+<span class="n">kandidaten</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.951</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">f1</span> <span class="o">=</span> <span class="p">[</span><span class="n">f1_score</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">p_oof</span> <span class="o">&gt;=</span> <span class="n">s</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">kandidaten</span><span class="p">]</span>
 <span class="n">schwelle</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">kandidaten</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">f1</span><span class="p">))])</span>
 <span class="n">tn</span><span class="p">,</span> <span class="n">fp</span><span class="p">,</span> <span class="n">fn</span><span class="p">,</span> <span class="n">tp</span> <span class="o">=</span> <span class="n">confusion_matrix</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">p_oof</span> <span class="o">&gt;=</span> <span class="n">schwelle</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
@@ -9283,9 +9281,9 @@ forceTheme('sk-container-id-1');</script></body>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Schwellenwert: 0.52   F1 = 0.263
-Kreuzvalidierung: TP=727  FP=3055  FN=1019  TN=25199
-Precision = 19.2%   Recall = 41.6%   Accuracy = 86.4%
+<pre>Schwellenwert: 0.12   F1 = 0.272
+Kreuzvalidierung: TP=699  FP=2693  FN=1047  TN=25561
+Precision = 20.6%   Recall = 40.0%   Accuracy = 87.5%
 </pre>
 </div>
 </div>
@@ -9331,9 +9329,9 @@ Precision = 19.2%   Recall = 41.6%   Accuracy = 86.4%
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>TARGET_BETRUG
-nein    17522
-ja       2478
-Anteil 'ja': 12.39%
+nein    17754
+ja       2246
+Anteil 'ja': 11.23%
 </pre>
 </div>
 </div>
@@ -9368,61 +9366,61 @@ Anteil 'ja': 12.39%
 <th>0</th>
 <td>2</td>
 <td>nein</td>
-<td>0.1993</td>
+<td>0.0263</td>
 </tr>
 <tr>
 <th>1</th>
 <td>7</td>
 <td>nein</td>
-<td>0.3853</td>
+<td>0.0826</td>
 </tr>
 <tr>
 <th>2</th>
 <td>11</td>
 <td>ja</td>
-<td>0.6073</td>
+<td>0.1298</td>
 </tr>
 <tr>
 <th>3</th>
 <td>16</td>
 <td>nein</td>
-<td>0.2800</td>
+<td>0.0433</td>
 </tr>
 <tr>
 <th>4</th>
 <td>19</td>
 <td>nein</td>
-<td>0.3481</td>
+<td>0.0861</td>
 </tr>
 <tr>
 <th>5</th>
 <td>20</td>
 <td>nein</td>
-<td>0.4599</td>
+<td>0.0937</td>
 </tr>
 <tr>
 <th>6</th>
 <td>21</td>
 <td>nein</td>
-<td>0.4262</td>
+<td>0.0911</td>
 </tr>
 <tr>
 <th>7</th>
 <td>23</td>
 <td>nein</td>
-<td>0.3386</td>
+<td>0.0540</td>
 </tr>
 <tr>
 <th>8</th>
 <td>24</td>
 <td>nein</td>
-<td>0.3471</td>
+<td>0.0735</td>
 </tr>
 <tr>
 <th>9</th>
 <td>26</td>
 <td>nein</td>
-<td>0.3372</td>
+<td>0.0711</td>
 </tr>
 </tbody>
 </table>
@@ -9465,20 +9463,20 @@ Anteil 'ja': 12.39%
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>BESTELLIDENT;TARGET_BETRUG;BETRUG_SCORE
-2;nein;0,1993
-7;nein;0,3853
-11;ja;0,6073
-16;nein;0,28
-19;nein;0,3481
-20;nein;0,4599
-21;nein;0,4262
-23;nein;0,3386
-24;nein;0,3471
-26;nein;0,3372
-28;nein;0,1209
-38;nein;0,1744
-39;nein;0,1812
-4
+2;nein;0,0263
+7;nein;0,0826
+11;ja;0,1298
+16;nein;0,0433
+19;nein;0,0861
+20;nein;0,0937
+21;nein;0,0911
+23;nein;0,054
+24;nein;0,0735
+26;nein;0,0711
+28;nein;0,0143
+38;nein;0,028
+39;nein;0,025
+40
 </pre>
 </div>
 </div>
