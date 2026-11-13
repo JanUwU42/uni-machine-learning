@@ -3,22 +3,26 @@
 __pycache__/
 .ipynb_checkpoints/
 node_modules/
-praesentation/dist/
-praesentation/.slidev/
+teil1_datamining/praesentation/dist/
+teil1_datamining/praesentation/.slidev/
 
 # LaTeX-Hilfsdateien
-ausarbeitung/*.aux
-ausarbeitung/*.log
-ausarbeitung/*.toc
-ausarbeitung/*.out
-ausarbeitung/*.fls
-ausarbeitung/*.fdb_latexmk
-ausarbeitung/*.synctex.gz
+*/ausarbeitung/*.aux
+*/ausarbeitung/*.log
+*/ausarbeitung/*.toc
+*/ausarbeitung/*.out
+*/ausarbeitung/*.fls
+*/ausarbeitung/*.fdb_latexmk
+*/ausarbeitung/*.synctex.gz
 
 # Vorlesungsunterlagen (urheberrechtlich geschützt, nicht hochladen) - nur die Aufgabenstellung bleibt im Repo
 material/*
 !material/Aufgabenstellung_DataMining.pdf
 !material/DatenDataMiningAufgabe/
+!material/2_Teilaufgabe_ReinforcementLearning.pdf
+
+# Java
+teil2_reinforcement/TicTacToeGruppeX/bin/
 
 .DS_Store
-praesentation/.bilder_mocha/
+teil1_datamining/praesentation/.bilder_mocha/

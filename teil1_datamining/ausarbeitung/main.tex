@@ -541,8 +541,8 @@ hinterlegt). Sie entsprechen dem ausgeführten Notebook \texttt{betrug\_vorhersa
 
 \paragraph{Schritt 1: Daten laden.} Beide CSV-Dateien werden eingelesen, das Zielattribut wird abgetrennt.
 \begin{lstlisting}[style=code]
-train = lade_daten("../material/DatenDataMiningAufgabe/DMAufgabeTrainingsdaten.csv")
-neu   = lade_daten("../material/DatenDataMiningAufgabe/DMAufgabeKlassifizierungsdaten.csv")
+train = lade_daten("../../material/DatenDataMiningAufgabe/DMAufgabeTrainingsdaten.csv")
+neu   = lade_daten("../../material/DatenDataMiningAufgabe/DMAufgabeKlassifizierungsdaten.csv")
 y = (train[ZIEL] == "ja").astype(int).to_numpy()
 X = train.drop(columns=[ZIEL])
 \end{lstlisting}

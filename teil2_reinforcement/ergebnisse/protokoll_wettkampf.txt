@@ -1,0 +1,73 @@
+Vor dem Training
+Zufall gegen Lernender Spieler
+=======================================================
+Gewinne Zufall: 744. Gewinne Lernender Spieler: 902. Unentschieden: 354
+
+Starte Training mit 200000 Iterationen. Bitte haben Sie etwas Geduld!
+Training beendet. Gesamtdauer in Sekunden: 15
+Zufall gegen Lernender Spieler
+=======================================================
+Gewinne Zufall: 13. Gewinne Lernender Spieler: 1839. Unentschieden: 148
+
+Ein Einzelspiel im DEBUG-Modus, lernender Spieler startet mit X
+===============================================================
+Lernender Spieler (X) setzt auf Zeile 0, Spalte 0
+X _ _
+_ _ _
+_ _ _
+
+Zufall (O) setzt auf Zeile 1, Spalte 0
+X _ _
+O _ _
+_ _ _
+
+Lernender Spieler (X) setzt auf Zeile 0, Spalte 2
+X _ X
+O _ _
+_ _ _
+
+Zufall (O) setzt auf Zeile 2, Spalte 0
+X _ X
+O _ _
+O _ _
+
+Lernender Spieler (X) setzt auf Zeile 0, Spalte 1
+X X X
+O _ _
+O _ _
+
+Gewonnen hat: Lernender Spieler
+
+Ein Einzelspiel im DEBUG-Modus, lernender Spieler zweiter mit O
+===============================================================
+Zufall (X) setzt auf Zeile 0, Spalte 2
+_ _ X
+_ _ _
+_ _ _
+
+Lernender Spieler (O) setzt auf Zeile 1, Spalte 1
+_ _ X
+_ O _
+_ _ _
+
+Zufall (X) setzt auf Zeile 1, Spalte 2
+_ _ X
+_ O X
+_ _ _
+
+Lernender Spieler (O) setzt auf Zeile 2, Spalte 2
+_ _ X
+_ O X
+_ _ O
+
+Zufall (X) setzt auf Zeile 1, Spalte 0
+_ _ X
+X O X
+_ _ O
+
+Lernender Spieler (O) setzt auf Zeile 0, Spalte 0
+O _ X
+X O X
+_ _ O
+
+Gewonnen hat: Lernender Spieler
