@@ -45,7 +45,10 @@ public class Spieler implements ILernenderSpieler {
 		try (InputStream ein = Spieler.class.getResourceAsStream(WISSEN)) {
 			if (ein != null)
 				lies(new BufferedReader(new InputStreamReader(ein, StandardCharsets.UTF_8)));
-		} catch (IOException e) {
+			else
+				System.err.println("Mitgeliefertes Wissen (" + WISSEN + ") nicht gefunden, Spieler ist untrainiert. "
+						+ "Die Datei muss neben Spieler.class liegen.");
+		} catch (IOException | RuntimeException e) {
 			System.err.println("Mitgeliefertes Wissen nicht lesbar, Spieler ist untrainiert: " + e.getMessage());
 		}
 	}

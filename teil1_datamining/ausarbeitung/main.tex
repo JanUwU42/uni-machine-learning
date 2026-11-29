@@ -339,7 +339,8 @@ Kosten und Nutzen~\cite[Kap.~5, Folie~81]{skript}.
 Training so viel Gewicht wie die häufige.
 \begin{itemize}
 \item Logistische Regression und Random Forest: \textbf{Klassengewichte}. Jeder Betrugsfall zählt rund
-  16-mal so viel wie eine reguläre Bestellung (\texttt{class\_weight="balanced"}).
+  16-mal so viel wie eine reguläre Bestellung (\texttt{class\_weight="balanced"}, beim Random
+  Forest \texttt{"balanced\_subsample"}, also je Baum neu berechnet).
 \item Neuronales Netz: \textbf{Oversampling}. Die Betrugsfälle werden durch zufälliges Ziehen mit
   Zurücklegen vervielfacht, bis beide Klassen gleich groß sind, weil das Verfahren in scikit-learn
   keine Klassengewichte unterstützt. Wichtig: Das Oversampling erfolgt nur im Trainingsanteil.
@@ -347,14 +348,14 @@ Training so viel Gewicht wie die häufige.
 \end{itemize}
 Für das neuronale Netz haben wir zusätzlich SMOTE~\cite{smote} (künstlich erzeugte Betrugsfälle)
 verglichen, mit eigens gewählter Regularisierung. In der Kreuzvalidierung war das einfache
-Oversampling besser (AUC 0,744 gegenüber 0,740 mit SMOTE).
+Oversampling besser (AUC 0,744 gegenüber 0,739 mit SMOTE).
 
 \paragraph{Kombination (Stufe 4).} Nach dem Ausgleich melden die Modelle sehr viele Bestellungen.
 Deshalb wird auch hier der Schwellenwert per Kreuzvalidierung angepasst, diesmal nach oben.
 
 \paragraph{Vergleich: Undersampling wie in der Vorlesung.} Die Vorlesung behandelt ein
 unbalanciertes Betrugs-Dataset mit Undersampling: Die Mehrheitsklasse wird im Training verkleinert,
-im Beispiel auf 40\,\%, 20\,\% und 10\,\%~\cite[Kap.~5, Folien~236--238]{skript}. Wir haben das für
+im Beispiel auf 40\,\%, 20\,\% und 10\,\%~\cite[Kap.~5, Folien~239--241]{skript}. Wir haben das für
 alle drei Verfahren nachvollzogen: Im Trainingsanteil bleiben 40\,\%, 20\,\% oder 10\,\% der regulären
 Bestellungen oder genau so viele wie Betrugsfälle (1:1, das sind rund 6\,\%). Die Testdaten bleiben
 unverändert. Die Parameter der Verfahren sind dieselben wie zuvor, beim neuronalen Netz die des
@@ -404,7 +405,7 @@ unveränderten Modelle 35 bis 40\,\% der Betrugsfälle bei rund 20\,\% Precision
 Betrugsfälle.
 
 \paragraph{Stufe 3 (nur Ausgleich).} Mit Klassenausgleich und der Standardschwelle 0,5 steigt der
-Recall auf 44 bis 73\,\% (Abbildung~\ref{fig:k3}). Der Preis sind sehr viele Fehlalarme: Die
+Recall auf 44 bis 72\,\% (Abbildung~\ref{fig:k3}). Der Preis sind sehr viele Fehlalarme: Die
 logistische Regression meldet 2.195 Bestellungen, von denen nur 253 Betrug sind (Precision 11,5\,\%).
 Die Accuracy sinkt auf 66 bis 85\,\% und liegt damit weit unter der des trivialen Modells, obwohl die
 Modelle offensichtlich nützlicher sind als in Stufe 1. Das bestätigt die Aussage aus Teilaufgabe a,
@@ -412,7 +413,7 @@ dass die Accuracy hier das falsche Maß ist.
 
 \paragraph{Stufe 4 (Ausgleich und Schwellenwert).} Der angepasste Schwellenwert (0,52 bis 0,68,
 Abbildung~\ref{fig:k4}) senkt die Zahl der Fehlalarme wieder. Das Ergebnis entspricht fast genau dem
-der Stufe 2: Precision 19 bis 21\,\%, Recall 34 bis 42\,\%.
+der Stufe 2: Precision 19 bis 20\,\%, Recall 34 bis 42\,\%.
 
 \paragraph{Undersampling.} Tabelle~\ref{tab:undersampling} zeigt die Ergebnisse auf den Testdaten.
 
@@ -439,9 +440,15 @@ Verfahren & Regulär & CV-AUC & Prec. & Recall & F1 & Schw. & Prec. & Recall & F
   ergibt sich ein brauchbares Ergebnis (Recall 41 bis 51\,\%, Precision 16 bis 19\,\%). Bei 1:1
   überschießen die Modelle wie in Stufe 3 (Recall 66 bis 72\,\%, Precision 11 bis 12\,\%). Der Anteil
   wirkt also wie ein versteckter Schwellenwert.
-\item \textbf{Die Trennschärfe sinkt, je mehr Daten man weglässt.} Die AUC in der Kreuzvalidierung
-  fällt beim Random Forest von 0,751 ohne Undersampling auf 0,748 (40\,\%) und 0,738 (1:1), bei den
-  anderen Verfahren ähnlich. Weggelassene Bestellungen fehlen dem Modell als Lernmaterial.
+\item \textbf{Die Trennschärfe steigt nicht, bei starkem Undersampling sinkt sie.} Die AUC in der
+  Kreuzvalidierung fällt beim Random Forest von 0,751 ohne Undersampling auf 0,748 (40\,\%) und
+  0,738 (1:1), bei der logistischen Regression von 0,751 auf 0,742 (1:1; bei 40\,\% noch
+  unverändert), beim neuronalen Netz von 0,748 auf 0,739 (1:1). Eine naheliegende Erklärung ist,
+  dass die weggelassenen Bestellungen als Lernmaterial fehlen. Zwei Einschränkungen: Wir haben die
+  Parameter der Verfahren für die kleineren Datenmengen nicht neu gewählt, und auf den Testdaten ist
+  der Rückgang erst bei 10\,\% und 1:1 zu sehen (Random Forest: AUC 0,739 ohne, 0,741 bei 40\,\%,
+  0,742 bei 20\,\%, 0,727 bei 1:1). Die Vorlesung berichtet für ihr Beispiel einen deutlichen
+  Gewinn durch Undersampling; in unseren Daten zeigt er sich nicht.
 \item \textbf{Mit angepasstem Schwellenwert bleibt kein Vorteil.} Der F1-Score auf den Testdaten
   liegt zwischen 0,228 und 0,271 und damit bei keiner der zwölf Varianten über dem des Random Forest
   der Stufe 2 (0,272).
@@ -454,7 +461,8 @@ Verfahren & Regulär & CV-AUC & Prec. & Recall & F1 & Schw. & Prec. & Recall & F
   Verfahren ein nutzloses Modell mit scheinbar sehr guter Accuracy.
 \item \textbf{Der Schwellenwert ist der eigentliche Hebel, nicht der Klassenausgleich.} Das hatten
   wir so nicht erwartet. Stufe 2 erreicht ohne jeden Eingriff ins Training dieselbe Güte wie
-  Stufe 4, beim Random Forest sogar eine etwas bessere (F1 auf den Testdaten 0,272 gegenüber 0,262).
+  Stufe 4 (Random Forest: F1 auf den Testdaten 0,272 gegenüber 0,262; das sind nur fünf richtig
+  erkannte Betrugsfälle Unterschied und damit kein belastbarer Vorsprung).
   Die Erklärung: Die Modelle der Stufe 1 ordnen die Bestellungen bereits richtig nach Risiko, ihre
   Trennschärfe (AUC) ist mit und ohne Ausgleich praktisch gleich. Der Klassenausgleich verschiebt
   lediglich alle Wahrscheinlichkeiten nach oben, und der Schwellenwert der Stufe 4 schiebt die Grenze
@@ -473,8 +481,12 @@ Verfahren & Regulär & CV-AUC & Prec. & Recall & F1 & Schw. & Prec. & Recall & F
   in den Daten, nicht im Verfahren: Drei sehr unterschiedliche Verfahren erreichen mit und ohne
   Ausgleich dieselbe Trennschärfe (AUC auf den Testdaten jeweils 0,74). Selbst die einfache
   logistische Regression hält mit.
-\item \textbf{Kein Hinweis auf Overfitting.} Kreuzvalidierung und Testdaten stimmen gut überein
-  (Random Forest, Stufe 2: F1 0,275 gegenüber 0,272; AUC 0,751 gegenüber 0,739).
+\item \textbf{Kein Hinweis auf starkes Overfitting.} Die Testergebnisse liegen etwas unter denen
+  der Kreuzvalidierung (Stufe 2, F1: Random Forest 0,275 gegenüber 0,272, logistische Regression
+  0,273 gegenüber 0,258, neuronales Netz 0,275 gegenüber 0,259; AUC des Random Forest 0,751
+  gegenüber 0,739). Ein Teil davon ist zu erwarten, weil der Schwellenwert auf denselben
+  Kreuzvalidierungsdaten gewählt wurde. Die Testdaten enthalten zudem nur 349 Betrugsfälle;
+  Unterschiede von wenigen Tausendsteln im F1-Score sind dort nicht belastbar.
 \item \textbf{Fachliche Einordnung.} Wegen der Fehlalarme sollte der Händler markierte Bestellungen
   nicht ablehnen, sondern für sie nur sichere Zahlungsarten (Vorkasse, Nachnahme, Kreditkarte mit
   Prüfung) anbieten oder sie manuell prüfen. So kostet ein Fehlalarm wenig. Welcher Schwellenwert
@@ -505,12 +517,13 @@ Verfahren & Regulär & CV-AUC & Prec. & Recall & F1 & Schw. & Prec. & Recall & F
 \end{figure}
 
 \paragraph{Welche Merkmale nutzen die Modelle?} Die Koeffizienten der logistischen Regression
-(Abbildung~\ref{fig:wichtig} links) lassen sich direkt lesen: \attr{NEUKUNDE} erhöht das Betrugsrisiko
+(Abbildung~\ref{fig:wichtig} links) geben die Richtung an: \attr{NEUKUNDE} erhöht das Betrugsrisiko
 mit Abstand am stärksten, eine angegebene E-Mail-Adresse oder Telefonnummer senkt es. Das deckt sich
-mit Abschnitt~2. Im Random Forest (rechts) stehen stetige Merkmale wie Sitzungsdauer, Bestellwert und
+mit Abschnitt~2. Die genaue Höhe einzelner Koeffizienten ist mit Vorsicht zu lesen, weil einige
+Merkmale voneinander abhängen (zum Beispiel die Summen der Prüfkennzeichen und die Kennzeichen selbst). Im Random Forest (rechts) stehen stetige Merkmale wie Sitzungsdauer, Bestellwert und
 Uhrzeit vorn. Dabei ist zu beachten, dass dieses Wichtigkeitsmaß Merkmale mit vielen verschiedenen
 Werten bevorzugt; die Rangfolge ist daher nur als grobe Orientierung zu lesen. Um zu zeigen, wie ein
-Baum des Random Forest die Bestellungen aufteilt, haben wir zusätzlich einen einzelnen flachen
+Entscheidungsbaum die Bestellungen aufteilt, haben wir zusätzlich einen einzelnen flachen
 Entscheidungsbaum trainiert (Abbildung~\ref{fig:baum}): Er trennt zuerst nach \attr{NEUKUNDE}, danach
 nach Prüfkennzeichen, E-Mail-Angabe und Warengruppe.
 
@@ -539,33 +552,44 @@ Tabelle~\ref{tab:undersampling} (Spalte CV-F1).
 Verfahren & F1 & AUC & F1 & AUC\\
 \midrule
 Logistische Regression & 0,273 & 0,751 & 0,268 & 0,749\\
-Random Forest & \textbf{0,275} & \textbf{0,751} & 0,268 & 0,749\\
+Random Forest & 0,275 & 0,751 & 0,268 & 0,749\\
 Neuronales Netz & 0,275 & 0,748 & 0,273 & 0,744\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Die drei Verfahren der Stufe 2 liegen beim F1-Score nur 0,002 auseinander. Das ist weniger, als allein
-ein anderer Zufallsstartwert ausmacht: Über fünf Startwerte schwankt der F1-Score des Random Forest
-zwischen 0,275 und 0,277, der des neuronalen Netzes zwischen 0,273 und 0,276. Ein \enquote{bestes}
-Verfahren lässt sich aus dem F1-Score also nicht ablesen. Wir entscheiden deshalb nach folgender
-Regel: Varianten, deren F1-Score höchstens 0,005 unter dem besten liegt, gelten als gleichwertig;
-unter ihnen entscheidet die AUC. Danach fällt die Wahl auf den \textbf{Random Forest mit angepasstem
-Schwellenwert (Stufe 2)}. Von den Undersampling-Varianten liegt nur die logistische Regression
-mit 40\,\% in dieser Spanne (F1 0,273); ihre AUC ist nicht höher als die des Random Forest. Für den
-Random Forest spricht außerdem:
+Die drei Verfahren der Stufe 2 liegen beim F1-Score nur 0,002 auseinander. Das ist so wenig, wie
+allein ein anderer Zufallsstartwert ausmacht: Über fünf Startwerte schwankt der F1-Score des Random
+Forest zwischen 0,275 und 0,277, der des neuronalen Netzes zwischen 0,273 und 0,276. Ein
+\enquote{bestes} Verfahren lässt sich aus dem F1-Score also nicht ablesen. Um trotzdem
+nachvollziehbar zu entscheiden, verwenden wir folgende Regel: Varianten, deren F1-Score höchstens
+0,005 unter dem besten liegt, gelten als gleichwertig; unter ihnen entscheidet die AUC. Danach fällt
+die Wahl auf den \textbf{Random Forest mit angepasstem Schwellenwert (Stufe 2)}. Von den
+Undersampling-Varianten liegt nur die logistische Regression mit 40\,\% in dieser Spanne (F1 0,273);
+ihre AUC ist nicht höher als die des Random Forest.
+
+Ehrlicherweise ist auch dieser AUC-Vorsprung kein Qualitätsunterschied: Random Forest und logistische
+Regression trennen nur 0,0004 (0,7509 gegenüber 0,7505), während die AUC des Random Forest über fünf
+Startwerte zwischen 0,7503 und 0,7518 liegt. Die Regel liefert eine eindeutige Entscheidung, aber
+keinen Nachweis, dass der Random Forest besser ist. Die drei Verfahren sind auf diesen Daten
+gleichwertig, und auch die logistische Regression wäre eine vertretbare Wahl gewesen. Für den Random
+Forest sprechen praktische Gründe:
 
 \begin{itemize}
-\item \textbf{Stabilität.} Seine Ergebnisse hängen am wenigsten vom Zufallsstartwert ab, und er
-  reagiert im Parameterraster weniger empfindlich als das neuronale Netz (Tabelle~\ref{tab:parameter}).
+\item \textbf{Robuster als das neuronale Netz.} Sein F1-Score schwankt über fünf Startwerte weniger
+  als der des neuronalen Netzes, und er reagiert im Parameterraster weniger empfindlich
+  (Tabelle~\ref{tab:parameter}). Die logistische Regression hat keinen Zufallsanteil und ist in
+  diesem Punkt mindestens ebenso stabil.
 \item \textbf{Geringer Aufwand.} Er benötigt weder Skalierung noch Resampling.
-\item \textbf{Interpretierbarer Score.} Ohne Klassengewichte ist der Score eine Schätzung der
-  Betrugswahrscheinlichkeit. Der Schwellenwert 0,12 hat damit eine anschauliche Bedeutung: Markiert
-  wird, was das Modell für mindestens doppelt so riskant hält wie eine durchschnittliche Bestellung.
+\item \textbf{Anschaulicher Score.} Ohne Klassengewichte lässt sich der Score als grobe Schätzung der
+  Betrugswahrscheinlichkeit lesen; eine eigene Prüfung der Kalibrierung haben wir nicht
+  durchgeführt. Der Schwellenwert 0,12 ist rund das Doppelte der durchschnittlichen Betrugsquote von
+  5,8\,\%, und unter den so markierten Bestellungen der Testdaten waren 20,6\,\% Betrug.
 \end{itemize}
 
-Auf den Testdaten ist dieselbe Variante ebenfalls die beste (F1 0,272, Tabelle~\ref{tab:ergebnisse}).
-Das bestätigt die Wahl, war aber nicht ihr Grund. Die Aufgabe bittet darum, die Verbesserungsmaßnahme
+Auf den Testdaten liegt dieselbe Variante ebenfalls vorn (F1 0,272, Tabelle~\ref{tab:ergebnisse}),
+allerdings wieder nur knapp vor einer Undersampling-Variante (Random Forest mit 20\,\%: 0,271). Das
+passt zur Wahl, war aber nicht ihr Grund. Die Aufgabe bittet darum, die Verbesserungsmaßnahme
 aus c) auch hier zu nutzen: Das ist der angepasste Schwellenwert. Auf den Klassenausgleich verzichten
 wir, weil er nach den Ergebnissen aus c) keinen zusätzlichen Nutzen bringt.
 
@@ -606,7 +630,8 @@ Die Pipeline besteht aus der Aufbereitung (inklusive Umformung der \attr{ANUMMER
 Random Forest. Die Auswahl aus Teil c wird aus \texttt{auswahl.json} gelesen.
 \begin{lstlisting}[style=code]
 auswahl = json.load(open("../ergebnisse/auswahl.json", encoding="utf-8"))
-modell = baue_modell(auswahl["verfahren"], ausgleich=auswahl["ausgleich"])
+modell = baue_modell(auswahl["verfahren"], ausgleich=auswahl["ausgleich"],
+                     undersampling=auswahl.get("undersampling"))
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
 Verfahren: Random Forest | Klassenausgleich: nein
@@ -651,7 +676,7 @@ modell.fit(X, y)
 score = modell.predict_proba(neu)[:, 1]
 vorhersage = pd.DataFrame({SCHLUESSEL: neu[SCHLUESSEL],
                            ZIEL: np.where(score >= schwelle, "ja", "nein"),
-                           "BETRUG_SCORE": score.round(4)})
+                           "BETRUG_SCORE": np.floor(score * 1e4 + 1e-9) / 1e4})  # abgerundet
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
 TARGET_BETRUG
@@ -667,9 +692,9 @@ vorhersage.to_csv("../ergebnisse/Klassifizierungsdaten_Vorhersage.csv",
 \end{lstlisting}
 \begin{lstlisting}[style=ausgabe]
 BESTELLIDENT;TARGET_BETRUG;BETRUG_SCORE
-2;nein;0,0263
+2;nein;0,0262
 7;nein;0,0826
-11;ja;0,1298
+11;ja;0,1297
 16;nein;0,0433
 \end{lstlisting}
 
@@ -695,7 +720,8 @@ Die Ergebnisdateien liegen im Ordner \texttt{ergebnisse/}:
 \item \texttt{Klassifizierungsdaten\_mit\_Vorhersage.csv}: die vollständigen Klassifizierungsdaten,
   ergänzt um die Spalte \attr{TARGET_BETRUG}.
 \end{itemize}
-Der Score ist die vom Modell geschätzte Betrugswahrscheinlichkeit. Der Händler kann damit nicht nur
+Der Score ist der vom Modell geschätzte Betrugsanteil (auf vier Stellen abgerundet; ab 0,12 lautet
+die Vorhersage \enquote{ja}). Der Händler kann damit nicht nur
 ja/nein entscheiden, sondern die Prüfung der Bestellungen nach Risiko priorisieren.
 
 % ===========================================================================
@@ -706,7 +732,8 @@ ja/nein entscheiden, sondern die Prüfung der Bestellungen nach Risiko priorisie
   macht die Accuracy unbrauchbar und verleitet Lernverfahren dazu, immer \enquote{nein} vorherzusagen.
 \item \textbf{b)} \attr{ANUMMER_01} bis \attr{ANUMMER_10} enthalten den Warenkorb in einer breiten,
   überwiegend leeren Darstellung mit bedeutungsloser Spaltenposition. Wir haben ihn in eine lange
-  Form und in Warenkorb-Merkmale umgeformt. Der Zusatznutzen für die Vorhersage ist klein.
+  Form und in Warenkorb-Merkmale umgeformt. Eine zusätzliche Betrugsquote je Artikelnummer hat die
+  Vorhersage nicht verbessert.
 \item \textbf{c)} Ohne Gegenmaßnahme erkennen logistische Regression, Random Forest und neuronales
   Netz praktisch keinen Betrugsfall. Mit angepasstem Schwellenwert werden 35 bis 40\,\% der
   Betrugsfälle bei rund 20\,\% Precision gefunden. Ein zusätzlicher Ausgleich der Klassen

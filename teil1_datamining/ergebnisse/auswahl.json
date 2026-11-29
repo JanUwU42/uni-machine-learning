@@ -1,6 +1,7 @@
 {
   "verfahren": "Random Forest",
   "ausgleich": false,
+  "undersampling": null,
   "stufe": "Schwellenwert",
   "schwellenwert_holdout": 0.12,
   "cv_f1": 0.27455795677799605,

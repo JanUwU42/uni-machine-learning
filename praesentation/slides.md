@@ -28,7 +28,7 @@ Jan Osing · Henning Franzen · Jonas Schierhold
 </div>
 
 <!--
-JAN (Folien 1–9, ca. 8 Minuten)
+JAN (Folien 1–9, ca. 7 Minuten)
 
 [20 s] Begrüßung, Gruppe vorstellen. Wir zeigen zwei Aufgaben: erst überwachtes Lernen an echten Bestelldaten, dann bestärkendes Lernen an einem Spiel.
 -->
@@ -192,14 +192,14 @@ Die Artikelnummern der bestellten Artikel. Eine 1:n-Beziehung (Bestellung zu Pos
 2. Warenkorb-Merkmale je Bestellung: Artikel je Warengruppe (1. Ziffer), Zahl der Warengruppen, doppelte Artikel
 3. Betrugsquote je Artikel: getestet, bringt nichts
 
-<Bild name="b_artikelnummern" class="h-36 mt-3" />
+<Bild name="b_artikelnummern" class="h-44 mt-3" />
 
 </div>
 </div>
 
 <div class="mt-3 kasten text-sm">
 
-**Ergebnis:** Warengruppe 4 ist auffällig (7,3 % statt 4,9 bis 5,8 %) und wird von den Modellen genutzt. Der Gewinn für die Vorhersage ist aber klein.
+**Ergebnis:** Warengruppe 4 ist auffällig (7,3 % statt 4,9 bis 5,8 %) und wird von den Modellen genutzt. Eine zusätzliche Betrugsquote je Artikel verbessert die Vorhersage nicht.
 
 </div>
 
@@ -344,7 +344,7 @@ Random Forest: 679 Meldungen, davon 140 echter Betrug.
 
 **Stufe 3: nur Ausgleich** (ohne Bild)
 
-- Recall 44 bis 73 %, sehr viele Fehlalarme
+- Recall 44 bis 72 %, sehr viele Fehlalarme
 - Accuracy **sinkt** auf 66 bis 85 %
 
 </div>
@@ -352,7 +352,7 @@ Random Forest: 679 Meldungen, davon 140 echter Betrug.
 
 **Stufe 4: Ausgleich + Schwelle** (Bild)
 
-- Precision 19 bis 21 %, Recall 34 bis 42 %
+- Precision 19 bis 20 %, Recall 34 bis 42 %
 - **praktisch dasselbe wie Stufe 2**
 
 </div>
@@ -401,17 +401,18 @@ Fachliche Konsequenz: Markierte Bestellungen nicht ablehnen, sondern nur sichere
 | Kreuzvalidierung (Training) | F1 nur Schwelle |       AUC | F1 Ausgleich + Schwelle |   AUC |
 | --------------------------- | --------------: | --------: | ----------------------: | ----: |
 | Logistische Regression      |           0,273 |     0,751 |                   0,268 | 0,749 |
-| **Random Forest**           |       **0,275** | **0,751** |                   0,268 | 0,749 |
+| **Random Forest**           |           0,275 |     0,751 |                   0,268 | 0,749 |
 | Neuronales Netz             |           0,275 |     0,748 |                   0,273 | 0,744 |
 
-- **F1 praktisch gleich:** Unterschiede kleiner als die Schwankung durch den Zufallsstartwert
-- **Regel:** unter den gleichwertigen Varianten entscheidet die AUC
-- **Stabil und einfach:** keine Skalierung, kein Resampling
+- **Alle drei gleichwertig:** Unterschiede so klein wie die Schwankung durch den Zufallsstartwert
+- **Regel:** unter gleichwertigen Varianten entscheidet die AUC; auch dort trennen nur 0,0004
+- **Praktische Gründe:** keine Skalierung, kein Resampling, robuster als das neuronale Netz
 - **Verbesserungsmaßnahme aus c):** der angepasste Schwellenwert
 
 <!--
 [55 s] Die Wahl wurde anhand der Kreuzvalidierung getroffen, nicht anhand der Testdaten. Sonst würden wir uns das Verfahren aussuchen, das zufällig auf diesen 6.000 Bestellungen am besten aussieht.
-Auf den Testdaten ist dieselbe Variante ebenfalls die beste (F1 0,272). Das bestätigt die Wahl, war aber nicht ihr Grund.
+Ehrlich gesagt: Die Regel liefert eine eindeutige Entscheidung, aber keinen Beweis, dass der Random Forest besser ist. AUC 0,7509 gegen 0,7505 bei der logistischen Regression; über fünf Startwerte schwankt die AUC des Random Forest selbst zwischen 0,7503 und 0,7518. Die logistische Regression wäre genauso vertretbar gewesen.
+Auf den Testdaten liegt dieselbe Variante ebenfalls vorn (F1 0,272), aber nur knapp. Das passt zur Wahl, war aber nicht ihr Grund.
 -->
 
 ---
@@ -457,7 +458,7 @@ Der Anteil von 11,2 % liegt bewusst über der Betrugsquote von 5,8 %: Wir nehmen
 # Fazit Teil I
 
 - **a)** Nur 5,8 % Betrug: Accuracy ist unbrauchbar, Verfahren sagen sonst immer „nein“
-- **b)** ANUMMER-Spalten sind ein breit abgelegter Warenkorb. Umgeformt in lange Form und Warenkorb-Merkmale, Zusatznutzen klein
+- **b)** ANUMMER-Spalten sind ein breit abgelegter Warenkorb. Umgeformt in lange Form und Warenkorb-Merkmale; Betrugsquote je Artikel bringt nichts
 - **c)** Mit angepasstem Schwellenwert 35 bis 40 % Recall bei rund 20 % Precision. Klassenausgleich bringt darüber hinaus nichts
 - **d)** Random Forest mit Schwellenwert 0,12: 2.246 von 20.000 Bestellungen markiert
 
@@ -746,7 +747,7 @@ Der Zielwert ist immer der beste Zug, auch wenn danach ein zufälliger gespielt 
 |   1.000.000 | **0,0 %** | **0,0 %** |
 
 - fünf Zufallsstartwerte, je 5.000 Partien als X und als O
-- Wettkampf des Rahmenprogramms (2.000 Partien): Niederlagen von **827 auf 6**
+- Wettkampf wie im Rahmenprogramm (2.000 Partien): Niederlagen von **827 auf 6**
 - 1 Mio. Lernpartien dauern rund eine Minute
 
 </div>
@@ -770,13 +771,13 @@ Die Tabelle lernt deutlich schneller. Das Netz braucht 25- bis 50-mal so viele P
 
 Ein Zufallsgegner findet Fehler nur mit Glück. Deshalb ein **Prüfprogramm**: der fertige Spieler gegen **jede mögliche Zugfolge** eines Gegners.
 
-| Lernpartien | Zugfolgen mit Niederlage |
-| ----------: | -----------------------: |
+| Lernpartien | Zugfolgen mit Niederlage (Mittel) |
+| ----------: | -------------------------------: |
 |           0 |                      367 |
 |     200.000 |                      4,4 |
 |   1.000.000 |                    **0** |
 
-**Das ausgelieferte Netz ist unschlagbar,** mit X und mit O, bei allen fünf Startwerten.
+Nach 1 Mio. Partien sind **alle fünf Läufe unschlagbar,** mit X und mit O. Das gilt auch für das ausgelieferte Netz.
 
 </div>
 </div>
@@ -816,8 +817,8 @@ Die Wertetabelle ist schon nach 20.000 Partien unschlagbar.
 </div>
 
 <!--
-[55 s] Die wichtigste Erfahrung: Der Vergleich mit der Wertetabelle hat gezeigt, dass der Lernprozess richtig war und das Problem bei Exploration und Netz lag. Ohne die Tabelle hätten wir den Fehler an der falschen Stelle gesucht.
-Parameter (72 Neuronen, ε = 0,5, Lernrate 0,01) stammen aus einer kleinen Versuchsreihe, die in der Ausarbeitung steht.
+[55 s] Die Wertetabelle war unsere Gegenprobe: Mit ihr wird derselbe Lernprozess schnell unschlagbar. Der Lernprozess ist also richtig, die Schwierigkeit liegt bei Exploration und Netz.
+Parameter (72 Neuronen, ε = 0,5, Lernrate 0,01): Dazu gibt es eine kleine Versuchsreihe in der Ausarbeitung. Sie zeigt, dass unsere Einstellung funktioniert, nicht dass sie die beste ist: ε = 0,3 und 144 Neuronen waren nach 200.000 Partien etwas besser.
 -->
 
 ---
@@ -840,7 +841,7 @@ Parameter (72 Neuronen, ε = 0,5, Lernrate 0,01) stammen aus einer kleinen Versu
 
 - Keine Beispiele, nur Regeln und das Ergebnis der Partie
 - Aus Partien gegen sich selbst zum **unschlagbaren Spieler**
-- Entscheidend war die **Exploration**, nicht die Größe des Netzes
+- Wichtigster Parameter war die **Exploration**: mit ε&nbsp;=&nbsp;0,1 half auch ein großes Netz nicht
 
 </div>
 </div>
@@ -877,14 +878,16 @@ Mögliche Fragen zu Teil I (Jan, Henning):
 - Warum F1 für den Schwellenwert? Keine Kostenangaben in der Aufgabe.
 - Warum nur 20 % Precision? Die Attribute enthalten wenig Signal; drei Verfahren kommen auf dieselbe Grenze.
 - Warum kein Entscheidungsbaum? Der Random Forest besteht aus 300 Entscheidungsbäumen; ein einzelner Baum als Beispiel ist in der Ausarbeitung abgebildet.
-- Warum kein Undersampling wie in der Vorlesung? Haben wir für alle drei Verfahren getestet (40, 20, 10 %, 1:1). Es bringt keinen Vorteil gegenüber dem Schwellenwert und kostet etwas Trennschärfe.
+- Warum kein Undersampling wie in der Vorlesung? Haben wir für alle drei Verfahren getestet (40, 20, 10 %, 1:1). Es bringt keinen Vorteil gegenüber dem Schwellenwert, bei 10 % und 1:1 sinkt die Trennschärfe. Einschränkung: Die Parameter der Verfahren haben wir für die kleineren Datenmengen nicht neu gewählt.
 - Warum hilft der Klassenausgleich nicht? Er ändert die Rangfolge der Bestellungen kaum, nur die Höhe der Wahrscheinlichkeiten. Dasselbe erreicht der Schwellenwert.
 
 Mögliche Fragen zu Teil II (Jonas, Henning):
 - Ist das Bewerten aller Züge nicht doch ein Spielbaum? Nein. Bewertet werden nur die Stellungen nach einem eigenen Zug, es wird keine Antwort des Gegners durchgerechnet. So beschreibt es auch die Vorlesung für das TD-Netz.
 - Benutzt der Spieler das Prüfprogramm? Nein, es ist ein Messwerkzeug im Paket auswertung.
-- Warum ε = 0,5, so hoch? Ein Gegner macht Züge, die das Programm selbst nie machen würde. Auch diese Stellungen müssen bewertet werden. Im Spiel selbst gibt es keinen Zufall.
-- Warum gewinnt der untrainierte Spieler schon oft? Er erkennt einen Zug, der sofort gewinnt, an den Regeln. Zwei zufällige Spieler: X gewinnt 58,5 %.
+- Warum ε = 0,5, so hoch? Ein Gegner macht Züge, die das Programm selbst nie machen würde. Auch diese Stellungen müssen bewertet werden. Im Spiel selbst gibt es keinen Zufall. Optimal ist 0,5 nicht unbedingt: In der Versuchsreihe war ε = 0,3 nach 200.000 Partien etwas besser (1,3 statt 5,7 Zugfolgen mit Niederlage).
+- Ist das Maximum im Lernziel nicht Minimax? Nein. Es ist das Maximum aus der Q-Learning-Formel über die Züge, die mit genau einem Zug erreichbar sind. Es wird nichts durchsucht.
+- Warum Random Forest und nicht logistische Regression? Beide sind gleichwertig. Die Regel (AUC) gibt formal den Ausschlag, der Unterschied ist aber kleiner als die Zufallsschwankung. Gewählt aus praktischen Gründen.
+- Warum gewinnt der untrainierte Spieler schon oft? Vermutlich, weil er einen Zug, der sofort gewinnt, an den Regeln erkennt (je nach Startwert 60 bis 95 % Siege als X). Zwei zufällige Spieler: X gewinnt 58,5 %.
 - Warum kein Framework wie Neuroph? Das Netz ist klein, rund 130 Zeilen eigener Code, und so steckt die gesamte Logik im eigenen Programm.
 - Wie lange dauert das Training? 200.000 Partien rund 15 Sekunden, eine Million rund eine Minute.
 -->

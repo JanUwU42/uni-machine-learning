@@ -25,7 +25,7 @@ Gruppe: Jan Osing, Henning Franzen, Jonas Schierhold
 
   | Stufe | Verfahren | Precision | Recall | Accuracy |
   |---|---|---:|---:|---:|
-  | 1 Basis | alle drei | – | 0 bis 1,4 % | 94,2 % |
+  | 1 Basis | alle drei | nicht aussagekräftig (0 bis 7 gemeldete Bestellungen) | 0 bis 1,4 % | 94,2 % |
   | 2 Schwellenwert | Logistische Regression | 20,3 % | 35,2 % | 88,2 % |
   | 2 Schwellenwert | Random Forest | 20,6 % | 40,1 % | 87,5 % |
   | 2 Schwellenwert | Neuronales Netz | 19,7 % | 37,5 % | 87,5 % |

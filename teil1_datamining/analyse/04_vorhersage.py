@@ -32,7 +32,7 @@ print(f"1) Geladen: {len(train)} Trainingsdaten ({y.sum()} Betrug), {len(neu)} K
 # 2) Gewähltes Verfahren aus Teil c)
 auswahl = json.loads((aus / "auswahl.json").read_text(encoding="utf-8"))
 verfahren, ausgleich = auswahl["verfahren"], auswahl["ausgleich"]
-modell = baue_modell(verfahren, ausgleich=ausgleich)
+modell = baue_modell(verfahren, ausgleich=ausgleich, undersampling=auswahl.get("undersampling"))
 print(f"2) Verfahren: {verfahren} {'mit' if ausgleich else 'ohne'} Klassenausgleich, "
       "Schwellenwert wird angepasst")
 print("   Pipeline:", " -> ".join(name for name, _ in modell.steps))
@@ -54,8 +54,10 @@ p_neu = modell.predict_proba(neu)[:, 1]
 vorhersage = pd.DataFrame({
     SCHLUESSEL: neu[SCHLUESSEL],
     ZIEL: np.where(p_neu >= schwelle, "ja", "nein"),
-    "BETRUG_SCORE": np.round(p_neu, 4),
+    # abgerundet statt gerundet, damit Score und Entscheidung in der Datei zusammenpassen
+    "BETRUG_SCORE": np.floor(p_neu * 1e4 + 1e-9) / 1e4,
 })
+assert ((vorhersage["BETRUG_SCORE"] >= schwelle) == (vorhersage[ZIEL] == "ja")).all()
 ziel_datei = aus / "Klassifizierungsdaten_Vorhersage.csv"
 vorhersage.to_csv(ziel_datei, sep=";", decimal=",", index=False, encoding="utf-8-sig")
 voll = neu.copy()

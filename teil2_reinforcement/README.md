@@ -33,13 +33,28 @@ trainiert und verliert gegen keinen Gegner mehr, weder mit X noch mit O.
 ## Benutzung in Eclipse
 
 1. *File > Import > General > Existing Projects into Workspace*, Ordner `TicTacToeOsfrsch` wählen.
-   `lib/TicTacToe.jar` ist bereits eingebunden. Benötigt wird ein JDK ab Version 17 (entwickelt
-   mit JDK 25 als Zielversion).
+   `lib/TicTacToe.jar` ist bereits eingebunden. Benötigt wird **JDK 25 oder neuer**, weil die
+   Klassen in `TicTacToe.jar` für Java 25 übersetzt sind.
 2. Wettkampf starten: `tictactoe.spieler.osfrsch.auswertung.Wettkampf` als *Java Application*
-   ausführen. Das ist die Klasse `Wettkampf` aus dem Rahmenprogramm mit unserem Spieler:
-   2.000 Partien gegen den Zufallsspieler, 200.000 Trainingspartien, wieder 2.000 Partien.
+   ausführen. Das ist eine angepasste Kopie der Klasse `Wettkampf` aus dem Rahmenprogramm: Sie
+   setzt unseren zunächst **untrainierten** Spieler ein, zählt zusätzlich die Unentschieden und
+   fängt den Fall ab, dass eine Partie unentschieden endet (das Original ruft dann `getName()`
+   auf `null` auf). Ablauf wie im Original: 2.000 Partien gegen den Zufallsspieler, Training mit
+   200.000 Iterationen, wieder 2.000 Partien.
 3. Eigener Wettkampf: `new Spieler("Name")` liefert den fertig trainierten Spieler (lädt
    `wissen.txt`), `Spieler.untrainiert("Name", startwert)` einen untrainierten.
+
+### Einsatz in einem anderen Projekt (zum Beispiel im Original-`Wettkampf`)
+
+- Das **ganze Paket** `tictactoe.spieler.osfrsch` kopieren: die sechs Klassen `Spieler`,
+  `TDLerner`, `NeuronalesNetz`, `Wertetabelle`, `Bewertungsfunktion`, `Brett` **und die Datei
+  `wissen.txt`**. Sie muss im Quellordner neben `Spieler.java` liegen; Eclipse kopiert sie dann
+  neben `Spieler.class`. Fehlt sie, meldet der Spieler das auf der Fehlerausgabe und ist untrainiert.
+  Das Unterpaket `auswertung` wird zum Spielen nicht gebraucht.
+- `new Spieler("Name")` ist **bereits trainiert**, wie es die Aufgabenstellung für das Ende der
+  Initialisierung verlangt. Im Original-`Wettkampf` verliert er deshalb schon „vor dem Training“
+  praktisch nicht mehr. Wer den Lerneffekt vorher/nachher sehen will, setzt dort
+  `Spieler.untrainiert("Name", 1)` ein.
 
 Weitere Programme im Paket `tictactoe.spieler.osfrsch.auswertung`:
 
@@ -52,6 +67,10 @@ Weitere Programme im Paket `tictactoe.spieler.osfrsch.auswertung`:
 | `Zustandszaehler` | zählt die möglichen Spielsituationen |
 
 ## Ohne Eclipse
+
+Die Skripte `bauen.sh` und `ausfuehren.sh` sind Shell-Skripte für macOS und Linux (unter Windows
+zum Beispiel in der Git-Bash oder im WSL; im Klassenpfad steht dort `;` statt `:`). Der Weg über
+Eclipse funktioniert auf jedem System.
 
 ```sh
 TicTacToeOsfrsch/bauen.sh      # übersetzt nach TicTacToeOsfrsch/bin

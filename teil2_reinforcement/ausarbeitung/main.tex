@@ -288,7 +288,7 @@ Seiten.
 Das Netz hat eine verdeckte Schicht mit 72 Neuronen und ein Ausgabeneuron, alle mit dem Tangens
 hyperbolicus als Aktivierungsfunktion, insgesamt 2.089 Gewichte. Die Gewichte werden mit kleinen
 Zufallszahlen belegt. Zu Beginn ist der Spieler also \enquote{dumm}: Er bewertet jede Stellung
-mit einem zufälligen Wert nahe 0.
+mit einem kleinen, zufälligen Wert.
 
 \subsection{Die Zugwahl}
 
@@ -317,10 +317,14 @@ möglichen Züge und findet als besten einen Zug mit dem Wert $w$ (aus der Sicht
 gut ist, ist für A im selben Maß schlecht. Die Stellung $s$ ist für A also $-w$ wert, und genau
 dorthin wird die Schätzung des Netzes verschoben:
 \[ V(s) \;\longrightarrow\; -\gamma \cdot \max_{\text{Züge von B}} \text{wertNachZug}. \]
-Das ist die TD-Formel aus Abschnitt~2.1 mit zwei Anpassungen. Das Vorzeichen wechselt, weil
-abwechselnd zwei Gegner ziehen; die Vorlesung zeigt dieselbe Anpassung am Nim-Spiel \cite{skript}.
-Und die Belohnung taucht nicht als eigener Summand auf, weil sie in \texttt{wertNachZug} schon
-enthalten ist: Kann B sofort gewinnen, ist $w = 1$ und $s$ erhält den Zielwert $-1$.
+Das ist die TD-Formel aus Abschnitt~2.1 mit drei Anpassungen. Erstens wechselt das Vorzeichen,
+weil abwechselnd zwei Gegner ziehen; die Vorlesung zeigt dieselbe Anpassung am Nim-Spiel
+\cite{skript}. Zweitens taucht die Belohnung nicht als eigener Summand auf, weil sie in
+\texttt{wertNachZug} schon enthalten ist: Kann B sofort gewinnen, ist $w = 1$ und $s$ erhält den
+Zielwert $-1$. Drittens steht als Zielwert nicht der Wert der tatsächlich erreichten
+Folgestellung, sondern der des besten Zuges von B. Das ist das Maximum aus der
+Q-Learning-Formel. Es wird dabei nichts durchsucht: Betrachtet werden nur die Stellungen, die mit
+genau einem Zug erreichbar sind, und bewertet werden sie vom Netz.
 
 \begin{lstlisting}[style=code,caption={Eine Lernpartie (Klasse \texttt{TDLerner}, Kommentare gekürzt)},label=lst:lernen]
 public void spieleLernpartie() {
@@ -390,8 +394,10 @@ Klasse), sodass der Spieler sofort einsatzbereit ist. Einen untrainierten Spiele
 \subsection{Wettkampf gegen den Zufallsspieler}
 
 Die Klasse \texttt{Wettkampf} aus dem Rahmenprogramm lässt den Spieler vor und nach dem Training
-je 2.000 Partien gegen den \texttt{Zufallsspieler} spielen, die Hälfte davon mit X. Mit unserem
-(zunächst untrainierten) Spieler ergab ein Lauf (Auszug aus \texttt{protokoll\_wettkampf.txt}):
+je 2.000 Partien gegen den \texttt{Zufallsspieler} spielen, die Hälfte davon mit X. Wir verwenden
+eine leicht angepasste Kopie: Sie setzt unseren zunächst untrainierten Spieler ein
+(\texttt{Spieler.untrainiert}), zählt zusätzlich die Unentschieden und fängt den Fall ab, dass
+eine Partie unentschieden endet. Ein Lauf ergab (Auszug aus \texttt{protokoll\_wettkampf.txt}):
 
 \begin{lstlisting}[style=ausgabe]
 Vor dem Training
@@ -404,7 +410,9 @@ Gewinne Zufall: 6. Gewinne Lernender Spieler: 1851. Unentschieden: 143
 
 Die Zahl der Niederlagen sinkt von 827 auf 6, die der Siege steigt von 836 auf 1.851. Der
 \texttt{Zufallsspieler} hat keinen festen Zufallsstartwert, bei einer Wiederholung weichen die
-Zahlen deshalb leicht ab.
+Zahlen deshalb leicht ab. Alle übrigen Messungen verwenden feste Startwerte. Auf einem anderen
+Rechner oder mit einer anderen Java-Version können sie trotzdem geringfügig abweichen, weil
+\texttt{Math.tanh} nicht überall bis zur letzten Stelle gleich rundet.
 
 \subsection{Lernkurve}
 
@@ -477,18 +485,21 @@ Das Programm lernt eindeutig (Tabelle~\ref{tab:lernkurve}). Als nachziehender Sp
 der untrainierte Spieler 40,9~\% der Partien gegen einen Zufallsgegner, nach 200.000
 Trainingspartien 0,5~\% und nach einer Million keine einzige von 25.000. Als anziehender Spieler
 sinkt der Anteil von 13,4~\% auf 0. Bei 5.000 Partien je Messung liegt die statistische
-Unsicherheit eines Anteils bei höchstens $\pm 1{,}4$ Prozentpunkten (95~\%); die beobachteten
-Unterschiede sind um ein Vielfaches größer und treten bei allen fünf Startwerten auf.
+Unsicherheit eines Anteils bei höchstens $\pm 1{,}4$ Prozentpunkten (95~\%). Größer ist die
+Streuung zwischen den Startwerten: Untrainiert verliert der Spieler als O je nach Startwert
+zwischen 27,7~\% und 54,5~\% der Partien. Die Verbesserung durch das Training ist um ein
+Vielfaches größer als beides und tritt bei allen fünf Startwerten auf.
 
 Zwei Beobachtungen sind erklärungsbedürftig:
 
 \begin{itemize}
-\item \textbf{Der untrainierte Spieler gewinnt als X schon 80~\% der Partien.} Ein reiner
-Zufallsspieler käme als X gegen einen Zufallsspieler nur auf 58,5~\% (berechnet in
-\texttt{Zustandszaehler}). Der Unterschied kommt daher,
-dass unser Spieler von Anfang an weiß, wann ein Zug die Partie gewinnt, und einen solchen Zug
-deshalb nimmt. Das ist das erlaubte Regelwissen. Alles andere, insbesondere das Verhindern
-gegnerischer Reihen, muss er lernen; daher die hohe Niederlagenquote als O.
+\item \textbf{Der untrainierte Spieler gewinnt als X im Mittel schon 80~\% der Partien.} Ein
+reiner Zufallsspieler käme als X gegen einen Zufallsspieler nur auf 58,5~\% (berechnet in
+\texttt{Zustandszaehler}). Der Wert hängt stark von den zufälligen Anfangsgewichten ab (je nach
+Startwert 59,6~\% bis 95,0~\%). Eine naheliegende Erklärung für den Vorsprung ist, dass unser
+Spieler von Anfang an weiß, wann ein Zug die Partie gewinnt, und einen solchen Zug nimmt; eigens
+gemessen haben wir das nicht. Das ist das erlaubte Regelwissen. Alles andere, insbesondere das
+Verhindern gegnerischer Reihen, muss er lernen; dazu passt die hohe Niederlagenquote als O.
 \item \textbf{Die Siegquote steigt am Ende nicht mehr.} Gegen fehlerfreies Spiel ist nur ein
 Unentschieden möglich. Der Spieler optimiert, nicht zu verlieren, und nicht, die Fehler eines
 Zufallsgegners möglichst oft zu provozieren.
@@ -521,7 +532,8 @@ Der ausgelieferte Spieler ist damit nicht zu schlagen, egal wie der Gegner spiel
 Die gestrichelten Linien in Abbildung~\ref{fig:lernkurve} zeigen dieselben Messungen, wenn die
 Bewertungsfunktion eine Tabelle ist (ein Eintrag je Stellung, Lernrate 0,2), bei sonst
 identischem Lernprozess. Die Tabelle ist bei allen fünf Startwerten schon nach 20.000 Partien
-unschlagbar, das Netz braucht dafür zwischen 500.000 und einer Million Partien. Das bestätigt die
+unschlagbar. Beim Netz sind es nach 500.000 Partien drei der fünf Läufe und nach einer Million
+alle fünf. Das bestätigt die
 Einschätzung aus Abschnitt~\ref{sec:nn}: Bei einem so kleinen Zustandsraum ist die Tabelle das
 einfachere und schnellere Mittel. Der Vorteil des Netzes liegt woanders: Es kommt mit 2.089
 Gewichten aus, und seine Größe hängt nicht von der Zahl der Zustände ab.
@@ -553,7 +565,7 @@ Startwerte (\texttt{ergebnisse/parameterstudie.csv})}
 
 \begin{itemize}
 \item \textbf{Exploration ist der wichtigste Parameter.} Mit $\varepsilon = 0{,}1$ bleibt der
-Spieler bei jeder Netzgröße schwach (über 100 Zugfolgen mit Niederlage). Er spielt dann fast nur
+Spieler bei jeder Netzgröße schwach (im Mittel 100 bis 177 Zugfolgen mit Niederlage). Er spielt dann fast nur
 gegen seine eigene, bald recht gute Strategie und sieht die Stellungen nie, in die ihn ein
 schwacher oder ungewöhnlicher Gegner bringt. Rein zufälliges Spiel ($\varepsilon = 1$) ist
 ebenfalls schlechter, weil dann die für gutes Spiel wichtigen Stellungen zu selten vorkommen.
@@ -581,12 +593,12 @@ Rechenzeit) verliert er gegen keinen Gegner mehr, weder mit X noch mit O.
 \paragraph{Festgestellte Probleme}
 
 \begin{itemize}
-\item \textbf{Zu wenig Exploration.} Die erste Version mit $\varepsilon = 0{,}1$ lernte
-langsam und blieb als O schwach (Abschnitt~\ref{sec:parameter}). Erst der Vergleich mit der
-Wertetabelle zeigte, dass der Lernprozess selbst richtig war und das Problem bei Exploration und
-Netz lag.
-\item \textbf{Das Netz lernt langsam und unruhig.} Es braucht 25- bis 50-mal so viele Partien
-wie die Tabelle. Zwischen 2.000 und 5.000 Partien wird der Spieler vorübergehend sogar etwas
+\item \textbf{Zu wenig Exploration.} Mit $\varepsilon = 0{,}1$ bleibt der Spieler bei jeder
+Netzgröße schwach (Abschnitt~\ref{sec:parameter}). Hilfreich war hier die Wertetabelle als
+Gegenprobe: Mit ihr wird derselbe Lernprozess schnell unschlagbar. Der Lernprozess selbst ist also
+richtig, die Schwierigkeit liegt bei Exploration und Netz.
+\item \textbf{Das Netz lernt langsam und unruhig.} Es braucht nach unserem Messraster rund 25- bis 50-mal so viele
+Partien wie die Tabelle. Zwischen 2.000 und 5.000 Partien wird der Spieler vorübergehend sogar etwas
 schlechter (Tabelle~\ref{tab:lernkurve}), weil jeder Lernschritt auch die Bewertung anderer
 Stellungen verändert. Die
 200.000 Iterationen aus der Klasse \texttt{Wettkampf} reichen für einen sehr guten, aber noch
