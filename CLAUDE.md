@@ -19,7 +19,7 @@ in English unless they switch.
 - **One presentation covers both parts** (`praesentation/` at the repo root); see the section
   "Presentation" below. Group: Jan Osing (the user), Henning Franzen, Jonas Schierhold.
 - **Submission:** by mail to the prof or as a GitHub repository. We chose a GitHub repo
-  (private). Nothing is pushed yet.
+  (private); remote `origin` is `git@github.com:JanUwU42/uni-data-mining.git`.
 - Source: `material/0_OrganisatorischesUndPruefungsleistung.pdf`.
 
 ## Confirmed by the prof
@@ -69,7 +69,7 @@ DATA-MINING-CUP 2005.
   shallow tree remains as an illustration only.
 - **No test-set peeking:** parameters, thresholds and model choice come from 5-fold CV on the 80 %
   training part. The test set is only for the final numbers.
-- **Undersampling comparison (added 29.11.2026):** the lecture (ch. 5.4, Folien 227–241) treats
+- **Undersampling comparison (added 29.11.2026):** the lecture (ch. 5.4, printed Folien 229–241) treats
   unbalanced fraud data with undersampling only, so `03_training.py` also runs it for all three
   methods (40 %, 20 %, 10 % of regular orders kept, and 1:1) with unchanged hyperparameters. It is
   a comparison next to the four stages, not a fifth stage. Result: none of the 12 variants beats
@@ -78,7 +78,11 @@ DATA-MINING-CUP 2005.
 - **Threshold criterion:** maximum F1, because the task gives no cost matrix.
 - **Model choice rule:** variants within 0.005 CV-F1 of the best count as equivalent; among those
   the highest CV-AUC wins. This rule was fixed after seeing the numbers; the paper must not claim
-  it was set in advance.
+  it was set in advance. The AUC gap to logistic regression (0.0004) is below seed noise, so paper
+  and slides say openly that the three methods are equivalent and the forest is chosen for
+  practical reasons. Do not present the rule as proof that the forest is better.
+- **Score in the prediction file** is floored to four decimals (not rounded), so that score and
+  ja/nein always agree with the threshold.
 - **Neural network:** trained to convergence, no `early_stopping` (its criterion is validation
   accuracy, which is flat at 94 %). With oversampling it needs a stronger alpha (10 instead of 1).
 - **Honesty rule:** every claim in paper and slides must be backed by code in the repo. The first
@@ -150,8 +154,9 @@ rules are forbidden.** The program may only know the legal moves and when/how a 
 
 ## Presentation (both parts, done)
 
-`praesentation/slides.md`, 26 slides, about 24 minutes by the per-slide estimates in the notes.
-**No slack left under the 25-minute limit**; adding a slide means cutting elsewhere.
+`praesentation/slides.md`, 26 slides. The per-slide budgets in the notes sum to 22:35 (Jan 7:00,
+Henning 7:50, Jonas 7:45), but a review found slides 11, 15, 20 and 24 under-budgeted for their
+text, so **treat the 25-minute limit as tight** until someone has timed a rehearsal.
 
 | Speaker | Slides | Content |
 |---|---|---|
@@ -221,7 +226,7 @@ node screenshots.mjs                              # notebook screenshots for the
 
 If `npm run export` fails with a missing browser, run `npx playwright install chromium`.
 
-Python lives in `.venv/` at the repo root (`../.venv/bin/python` from part 1). Java: JDK 27 is
+Python lives in `.venv/` at the repo root (`../.venv/bin/python` from part 1). Java: the prof's jar needs **JDK 25 or newer** (class-file version 69); JDK 27 is
 installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25).
 
 ## Working rules for this repo
@@ -249,10 +254,8 @@ installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25
 3. **Verify the literature references** in the part 2 paper (required by the task sheet footnote).
 4. **AI-use declaration:** neither paper has one. The part 2 task sheet allows AI use but makes the
    group responsible for checking statements and naming original sources.
-5. **Everything since commit `b23cdfa` is uncommitted (29.11.2026):** presentation moved to the
-   root and rewritten for both parts, original framework sources (`rahmen_quelltext/`, replacing
-   `rahmen_ersatz/`), re-run part 2 results, undersampling in part 1, lecture citations with slide
-   numbers. No GitHub remote exists. Commit only when the user asks.
+5. **Review fixes of 29.11.2026 are uncommitted** (last commit `9c085c6`). Commit and push only
+   when the user asks.
 6. Part 1 unknowns: Mustergliederung, page limit, deadline, whether listings plus notebook
    screenshots count as "Screenshots zu dem in Teil d) durchgeführten Prozess".
 
@@ -260,10 +263,18 @@ installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25
 
 - Lecture chapter 5 (`material/5_UeberwachtesLernenNeu_v51209.pdf`) was checked on 29.11.2026.
   The part 1 paper's lecture citations carry slide numbers: F1 for unbalanced data (Folie 59), key
-  columns (Folie 47), cost/benefit cut-off (Folie 81), undersampling (Folien 236–238). The claim
+  columns (Folie 47), cost/benefit cut-off (Folie 81), undersampling (Folien 239–241). Cite the slide number printed on the slide, not the PDF page (they differ by 2–3 in the later part). The claim
   about attributes with many values was reworded, because the lecture says it only about keys.
   The lecture covers decision trees, Random Forest, logistic regression, naive Bayes, neural
   networks and SVM, so all three of our methods are lecture methods.
 - Incomplete jar: resolved with the prof's sources, see part 2 decisions.
 - Full part 1 pipeline (`ausfuehren.sh` + `kopiere_bilder.sh`) was re-run on 29.11.2026 after the
   undersampling change: apart from the new undersampling files, no result file changed.
+- Independent review on 29.11.2026 (three reviewers: part 1, part 2, slides): no leakage, no bug in
+  the learning code, no rule violation in the player. Fixed afterwards: wrong numbers (SMOTE AUC,
+  two rounded ranges), the undersampling slide citation, the JDK version in the part 2 README,
+  silent fallback when `wissen.txt` is missing (now a message on stderr), `auswahl.json` now
+  carries `undersampling` so part d cannot silently build the wrong model, and several overstated
+  claims in both papers and the slides were toned down. Deliberately not changed: shell scripts
+  stay Unix-only (README says so); `MINDERJAEHRIG` and `ARTIKEL_DOPPELT` are features without
+  effect and remain in the 61.

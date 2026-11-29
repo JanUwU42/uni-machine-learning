@@ -88,7 +88,7 @@ Logistische Regression Undersampling 10 % + Schwellenwert 0.2591  0.7444        
          Random Forest Undersampling 10 % + Schwellenwert 0.2525  0.7402         False
 Logistische Regression  Undersampling 1:1 + Schwellenwert 0.2523  0.7418         False
          Random Forest  Undersampling 1:1 + Schwellenwert 0.2504  0.7376         False
-Auswahl für Teil d): {'verfahren': 'Random Forest', 'ausgleich': False, 'stufe': 'Schwellenwert', 'schwellenwert_holdout': 0.12, 'cv_f1': 0.27455795677799605, 'cv_auc': 0.7508591783019155}
+Auswahl für Teil d): {'verfahren': 'Random Forest', 'ausgleich': False, 'undersampling': None, 'stufe': 'Schwellenwert', 'schwellenwert_holdout': 0.12, 'cv_f1': 0.27455795677799605, 'cv_auc': 0.7508591783019155}
 
 === Teil b) Zusatznutzen der Artikel-Betrugsquote (Target Encoding), 5-fache Kreuzvalidierung ===
              Verfahren Artikel-Betrugsquote  CV_AUC  CV_AP

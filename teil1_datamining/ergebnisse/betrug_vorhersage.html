@@ -7877,7 +7877,8 @@ Klassifizierungsdaten:  (20000, 43)
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">auswahl</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"../ergebnisse/auswahl.json"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-<span class="n">modell</span> <span class="o">=</span> <span class="n">baue_modell</span><span class="p">(</span><span class="n">auswahl</span><span class="p">[</span><span class="s2">"verfahren"</span><span class="p">],</span> <span class="n">ausgleich</span><span class="o">=</span><span class="n">auswahl</span><span class="p">[</span><span class="s2">"ausgleich"</span><span class="p">])</span>
+<span class="n">modell</span> <span class="o">=</span> <span class="n">baue_modell</span><span class="p">(</span><span class="n">auswahl</span><span class="p">[</span><span class="s2">"verfahren"</span><span class="p">],</span> <span class="n">ausgleich</span><span class="o">=</span><span class="n">auswahl</span><span class="p">[</span><span class="s2">"ausgleich"</span><span class="p">],</span>
+                     <span class="n">undersampling</span><span class="o">=</span><span class="n">auswahl</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"undersampling"</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Verfahren:"</span><span class="p">,</span> <span class="n">auswahl</span><span class="p">[</span><span class="s2">"verfahren"</span><span class="p">],</span> <span class="s2">"| Klassenausgleich:"</span><span class="p">,</span> <span class="s2">"ja"</span> <span class="k">if</span> <span class="n">auswahl</span><span class="p">[</span><span class="s2">"ausgleich"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">"nein"</span><span class="p">)</span>
 <span class="n">modell</span>
 </pre></div>
@@ -9312,7 +9313,7 @@ Precision = 20.6%   Recall = 40.0%   Accuracy = 87.5%
 <span class="n">score</span> <span class="o">=</span> <span class="n">modell</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">neu</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
 <span class="n">vorhersage</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="n">SCHLUESSEL</span><span class="p">:</span> <span class="n">neu</span><span class="p">[</span><span class="n">SCHLUESSEL</span><span class="p">],</span>
                            <span class="n">ZIEL</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">score</span> <span class="o">&gt;=</span> <span class="n">schwelle</span><span class="p">,</span> <span class="s2">"ja"</span><span class="p">,</span> <span class="s2">"nein"</span><span class="p">),</span>
-                           <span class="s2">"BETRUG_SCORE"</span><span class="p">:</span> <span class="n">score</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)})</span>
+                           <span class="s2">"BETRUG_SCORE"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">score</span> <span class="o">*</span> <span class="mf">1e4</span> <span class="o">+</span> <span class="mf">1e-9</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1e4</span><span class="p">})</span>  <span class="c1"># abgerundet</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">vorhersage</span><span class="p">[</span><span class="n">ZIEL</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Anteil 'ja': </span><span class="si">{</span><span class="p">(</span><span class="n">vorhersage</span><span class="p">[</span><span class="n">ZIEL</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="s1">'ja'</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 <span class="n">vorhersage</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
@@ -9366,7 +9367,7 @@ Anteil 'ja': 11.23%
 <th>0</th>
 <td>2</td>
 <td>nein</td>
-<td>0.0263</td>
+<td>0.0262</td>
 </tr>
 <tr>
 <th>1</th>
@@ -9378,7 +9379,7 @@ Anteil 'ja': 11.23%
 <th>2</th>
 <td>11</td>
 <td>ja</td>
-<td>0.1298</td>
+<td>0.1297</td>
 </tr>
 <tr>
 <th>3</th>
@@ -9390,13 +9391,13 @@ Anteil 'ja': 11.23%
 <th>4</th>
 <td>19</td>
 <td>nein</td>
-<td>0.0861</td>
+<td>0.0860</td>
 </tr>
 <tr>
 <th>5</th>
 <td>20</td>
 <td>nein</td>
-<td>0.0937</td>
+<td>0.0936</td>
 </tr>
 <tr>
 <th>6</th>
@@ -9408,7 +9409,7 @@ Anteil 'ja': 11.23%
 <th>7</th>
 <td>23</td>
 <td>nein</td>
-<td>0.0540</td>
+<td>0.0539</td>
 </tr>
 <tr>
 <th>8</th>
@@ -9463,20 +9464,20 @@ Anteil 'ja': 11.23%
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>BESTELLIDENT;TARGET_BETRUG;BETRUG_SCORE
-2;nein;0,0263
+2;nein;0,0262
 7;nein;0,0826
-11;ja;0,1298
+11;ja;0,1297
 16;nein;0,0433
-19;nein;0,0861
-20;nein;0,0937
+19;nein;0,086
+20;nein;0,0936
 21;nein;0,0911
-23;nein;0,054
+23;nein;0,0539
 24;nein;0,0735
 26;nein;0,0711
-28;nein;0,0143
-38;nein;0,028
+28;nein;0,0142
+38;nein;0,0279
 39;nein;0,025
-40
+4
 </pre>
 </div>
 </div>

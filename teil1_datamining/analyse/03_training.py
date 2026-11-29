@@ -145,13 +145,22 @@ print(f"\nReferenz 'immer nein': Accuracy {1 - y_te.mean():.4f}, Recall 0, Preci
 #   3. Unter den gleichwertigen entscheidet die schwellenwertunabhängige Trennschärfe (AUC).
 TOLERANZ = 0.005
 us_kand = us[us["Schwelle_Art"] == "angepasst"].assign(
-    Stufe=lambda t: "Undersampling " + t["Regulaere_behalten"] + " + Schwellenwert", Ausgleich=False)
-kandidaten = pd.concat([cvt[cvt["Stufe"].isin([STUFEN[1], STUFEN[3]])],
-                        us_kand[["Verfahren", "Stufe", "Ausgleich", "Schwellenwert", "CV_AUC", "CV_F1"]]]
+    Stufe=lambda t: "Undersampling " + t["Regulaere_behalten"] + " + Schwellenwert", Ausgleich=False,
+    Undersampling=lambda t: t["Regulaere_behalten"])
+kandidaten = pd.concat([cvt[cvt["Stufe"].isin([STUFEN[1], STUFEN[3]])].assign(Undersampling=None),
+                        us_kand[["Verfahren", "Stufe", "Ausgleich", "Undersampling", "Schwellenwert",
+                                 "CV_AUC", "CV_F1"]]]
                        ).sort_values("CV_F1", ascending=False)
 kandidaten = kandidaten.assign(gleichwertig=kandidaten["CV_F1"] >= kandidaten["CV_F1"].max() - TOLERANZ)
 s3 = kandidaten[kandidaten["gleichwertig"]].sort_values("CV_AUC", ascending=False).iloc[0]
-auswahl = {"verfahren": s3["Verfahren"], "ausgleich": bool(s3["Ausgleich"]), "stufe": s3["Stufe"],
+# "undersampling" ist None oder der behaltene Anteil regulärer Bestellungen (0.4, 0.2, 0.1, "1:1")
+us_wahl = s3["Undersampling"]
+if isinstance(us_wahl, str) and us_wahl.endswith("%"):
+    us_wahl = float(us_wahl.rstrip(" %").replace(",", ".")) / 100
+elif not isinstance(us_wahl, str):
+    us_wahl = None
+auswahl = {"verfahren": s3["Verfahren"], "ausgleich": bool(s3["Ausgleich"]), "undersampling": us_wahl,
+           "stufe": s3["Stufe"],
            "schwellenwert_holdout": float(s3["Schwellenwert"]),
            "cv_f1": float(s3["CV_F1"]), "cv_auc": float(s3["CV_AUC"])}
 (aus / "auswahl.json").write_text(json.dumps(auswahl, indent=2, ensure_ascii=False), encoding="utf-8")
