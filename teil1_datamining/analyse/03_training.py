@@ -8,6 +8,10 @@ Stufen:
   3 Ausgleich                 - Klassengewichte bzw. Oversampling, Schwellenwert 0,5
   4 Ausgleich + Schwellenwert - beide Maßnahmen zusammen
 
+Zusätzlich als Vergleich das in der Vorlesung gezeigte Undersampling für alle drei Verfahren
+(40 %, 20 %, 10 % der regulären Bestellungen bzw. 1:1), jeweils mit Schwellenwert 0,5 und mit
+angepasstem Schwellenwert.
+
 Aufruf:  python analyse/03_training.py <Trainingsdaten.csv> <ergebnisse/>
 """
 import json
@@ -22,7 +26,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_te
 from sklearn.tree import plot_tree
 
 from features import ZIEL, lade_daten
-from modelle import SEED, VERFAHREN, baue_beispielbaum, baue_modell
+from modelle import SEED, UNDERSAMPLING_ANTEILE, VERFAHREN, baue_beispielbaum, baue_modell
 from stil import (BLAU, BLAU_SEQ, FLAECHE, GEDAEMPFT, ORANGE, TINTE2, VERFAHREN_FARBE, de, plt,
                   speichere, zellen_schrift)
 
@@ -96,17 +100,55 @@ print(cvt.round(4).to_string(index=False))
 erg.to_csv(aus / "c_testergebnisse.csv", sep=";", decimal=",", index=False)
 cvt.to_csv(aus / "c_kreuzvalidierung.csv", sep=";", decimal=",", index=False)
 
+# ------------------------------------------------------------------ Vergleich: Undersampling (Vorlesung, Kapitel 5.4)
+# Parameter der Verfahren unverändert (neuronales Netz: alpha wie beim Oversampling).
+print("\n=== Undersampling für alle drei Verfahren ===")
+us = []
+for verfahren in VERFAHREN:
+    for anteil in UNDERSAMPLING_ANTEILE:
+        modell = baue_modell(verfahren, False, undersampling=anteil)
+        p_oof = cross_val_predict(modell, X_tr, y_tr, cv=cv, method="predict_proba")[:, 1]
+        p_te = modell.fit(X_tr, y_tr).predict_proba(X_te)[:, 1]
+        schwelle = beste_schwelle(y_tr, p_oof)
+        name = "1:1" if anteil == "1:1" else f"{int(anteil * 100)} %"
+        for art, s in (("0,5", 0.5), ("angepasst", schwelle)):
+            us.append({"Verfahren": verfahren, "Regulaere_behalten": name, "Schwelle_Art": art,
+                       "Schwellenwert": s, "CV_AUC": roc_auc_score(y_tr, p_oof),
+                       "CV_F1": kennzahlen(y_tr, p_oof >= s)["F1"],
+                       **kennzahlen(y_te, p_te >= s), "AUC_Test": roc_auc_score(y_te, p_te)})
+    print(f"fertig: {verfahren} (Undersampling)", flush=True)
+us = pd.DataFrame(us)
+print(us.round(4).to_string(index=False))
+us.to_csv(aus / "c_undersampling.csv", sep=";", decimal=",", index=False)
+with open(aus / "c_undersampling.tex", "w", encoding="utf-8") as f:
+    pz = lambda v: "--" if np.isnan(v) else de(v, 1, True).replace(" %", "\\,\\%")
+    for verfahren in VERFAHREN:
+        if verfahren != VERFAHREN[0]:
+            f.write("\\midrule\n")
+        for anteil in us["Regulaere_behalten"].unique():
+            a = us[(us["Verfahren"] == verfahren) & (us["Regulaere_behalten"] == anteil)]
+            fest, ang = a[a["Schwelle_Art"] == "0,5"].iloc[0], a[a["Schwelle_Art"] == "angepasst"].iloc[0]
+            f.write(" & ".join([verfahren, anteil.replace(" %", "\\,\\%"), de(fest["CV_AUC"], 3),
+                                pz(fest["Precision"]), pz(fest["Recall"]), de(fest["F1"], 3),
+                                de(ang["Schwellenwert"], 2), pz(ang["Precision"]), pz(ang["Recall"]),
+                                de(ang["F1"], 3), de(ang["CV_F1"], 3)]) + " \\\\\n")
+
 # Referenz: triviales Modell "immer nein"
 print(f"\nReferenz 'immer nein': Accuracy {1 - y_te.mean():.4f}, Recall 0, Precision nicht definiert")
 
 # Auswahl für Teil d - nur anhand der Kreuzvalidierung auf den Trainingsdaten, nicht der Testdaten:
-#   1. Kandidaten sind alle Varianten mit angepasstem Schwellenwert (Stufen 2 und 4).
+#   1. Kandidaten sind alle Varianten mit angepasstem Schwellenwert (Stufen 2 und 4 sowie die
+#      Undersampling-Varianten).
 #   2. Varianten, deren F1-Score höchstens TOLERANZ unter dem besten liegt, gelten als gleichwertig.
 #      Die Toleranz entspricht der Schwankung, die allein ein anderer Zufallsstartwert auslöst
 #      (siehe 02_parameterwahl.py, Abschnitt 3).
 #   3. Unter den gleichwertigen entscheidet die schwellenwertunabhängige Trennschärfe (AUC).
 TOLERANZ = 0.005
-kandidaten = cvt[cvt["Stufe"].isin([STUFEN[1], STUFEN[3]])].sort_values("CV_F1", ascending=False)
+us_kand = us[us["Schwelle_Art"] == "angepasst"].assign(
+    Stufe=lambda t: "Undersampling " + t["Regulaere_behalten"] + " + Schwellenwert", Ausgleich=False)
+kandidaten = pd.concat([cvt[cvt["Stufe"].isin([STUFEN[1], STUFEN[3]])],
+                        us_kand[["Verfahren", "Stufe", "Ausgleich", "Schwellenwert", "CV_AUC", "CV_F1"]]]
+                       ).sort_values("CV_F1", ascending=False)
 kandidaten = kandidaten.assign(gleichwertig=kandidaten["CV_F1"] >= kandidaten["CV_F1"].max() - TOLERANZ)
 s3 = kandidaten[kandidaten["gleichwertig"]].sort_values("CV_AUC", ascending=False).iloc[0]
 auswahl = {"verfahren": s3["Verfahren"], "ausgleich": bool(s3["Ausgleich"]), "stufe": s3["Stufe"],

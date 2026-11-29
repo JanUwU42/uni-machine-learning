@@ -15,15 +15,20 @@ in English unless they switch.
   BI). The prof said it does not matter whether part II goes into the same paper or a separate
   one; we use **separate papers**, one per folder.
 - **Part II deadline:** 11.1.2027, 8:30 (mail or GitHub). Part II deliverables are a paper of about
-  5–10 pages and an Eclipse project with a short usage guide. No presentation is mentioned in the
-  part II task sheet.
+  5–10 pages and an Eclipse project with a short usage guide.
+- **One presentation covers both parts** (`praesentation/` at the repo root); see the section
+  "Presentation" below. Group: Jan Osing (the user), Henning Franzen, Jonas Schierhold.
 - **Submission:** by mail to the prof or as a GitHub repository. We chose a GitHub repo
   (private). Nothing is pushed yet.
 - Source: `material/0_OrganisatorischesUndPruefungsleistung.pdf`.
 
-## Confirmed by the prof (13.11.2026)
+## Confirmed by the prof
 
-- **Python and Jupyter Notebook are completely fine** instead of KNIME/RapidMiner.
+- 13.11.2026: **Python and Jupyter Notebook are completely fine** instead of KNIME/RapidMiner.
+- 13.11.2026: part II may go into the same paper or a separate one.
+- Part II **must be presented** as well (user, 29.11.2026).
+- Late November 2026: the jar lacks the framework classes on purpose; the prof then uploaded
+  their Java sources (`material/tictactoe/`).
 
 Still unknown: Mustergliederung, page limit, submission deadline, and whether code listings plus
 notebook screenshots satisfy "Screenshots zu dem in Teil d) durchgeführten Prozess".
@@ -47,10 +52,14 @@ DATA-MINING-CUP 2005.
 - b) The columns are the shopping basket in wide form, 85.6 % NULL. Reshaped to a long table and
   basket features (first digit of the article number is *assumed* to be a product group). A
   per-article fraud rate (target encoding) was tested and does not help.
-- c) Four stages: 1 Basis, 2 Schwellenwert, 3 Ausgleich, 4 Ausgleich + Schwellenwert.
-  **Key finding: the tuned threshold alone is enough; class weights / oversampling add nothing.**
-  All three methods end up within noise (test AUC about 0.74, precision about 20 %, recall 35–40 %).
+- c) Four stages: 1 Basis, 2 Schwellenwert, 3 Ausgleich, 4 Ausgleich + Schwellenwert, plus the
+  lecture's undersampling as a comparison (12 variants).
+  **Key finding: the tuned threshold alone is enough; class weights, oversampling and
+  undersampling add nothing.** All three methods end up within noise (test AUC about 0.74,
+  precision about 20 %, recall 35–40 %). Stage 2 Random Forest: test F1 0.272; undersampling
+  variants with tuned threshold: test F1 0.228–0.271; RF CV-AUC 0.751 without, 0.738 at 1:1.
 - d) Random Forest without class weights, threshold 0.12: 2,246 of 20,000 flagged.
+- Paper: `teil1_datamining/ausarbeitung/ausarbeitung.pdf`, 21 pages (18 + 3 appendix).
 
 ### Decisions for part 1 (do not silently change these)
 
@@ -60,6 +69,12 @@ DATA-MINING-CUP 2005.
   shallow tree remains as an illustration only.
 - **No test-set peeking:** parameters, thresholds and model choice come from 5-fold CV on the 80 %
   training part. The test set is only for the final numbers.
+- **Undersampling comparison (added 29.11.2026):** the lecture (ch. 5.4, Folien 227–241) treats
+  unbalanced fraud data with undersampling only, so `03_training.py` also runs it for all three
+  methods (40 %, 20 %, 10 % of regular orders kept, and 1:1) with unchanged hyperparameters. It is
+  a comparison next to the four stages, not a fifth stage. Result: none of the 12 variants beats
+  stage 2, AUC drops as data is removed; the variants are candidates in the model choice and the
+  choice did not change (`c_undersampling.csv/.tex`).
 - **Threshold criterion:** maximum F1, because the task gives no cost matrix.
 - **Model choice rule:** variants within 0.005 CV-F1 of the best count as equivalent; among those
   the highest CV-AUC wins. This rule was fixed after seeing the numbers; the paper must not claim
@@ -104,23 +119,59 @@ rules are forbidden.** The program may only know the legal moves and when/how a 
   200,000 games, 0 after 1,000,000 for all 5 seeds. The shipped net is unbeatable.
 - The table variant is unbeatable after 20,000 games; the net needs 25–50 times as many.
 - Exploration is the key parameter: epsilon 0.1 stays weak for every network size.
+- Tournament against the prof's unseeded `Zufallsspieler` (2,000 games, run of 29.11.2026):
+  losses 827 before training, 6 after 200,000 games.
+- Paper: `teil2_reinforcement/ausarbeitung/ausarbeitung.pdf`, 12 pages including title and
+  contents (task asks for about 5–10).
 
 ### Decisions for part 2 (do not silently change these)
 
-- **The prof's jar is incomplete:** it lacks `TicTacToe`, `Farbe`, `Zug`, `Spielfeld`,
-  `Spielstand`, `IllegalerZugException`, `AbbruchNachIterationen`, `AbbruchNachZeit`. We rebuilt
-  them from the Javadoc in a separate source folder `rahmen_ersatz/`. Delete that folder once a
-  complete jar is available. The player itself uses only `Farbe`, `Zug`, `IllegalerZugException`
-  and the interfaces, and keeps its own board.
+- **The prof's jar is incomplete on purpose:** it lacks `TicTacToe`, `Farbe`, `Zug`, `Spielfeld`,
+  `Spielstand`, `IllegalerZugException`, `AbbruchNachIterationen`, `AbbruchNachZeit`. The prof
+  uploaded their sources (`material/tictactoe/`); unchanged copies of these eight files sit in the
+  source folder `rahmen_quelltext/`. Do not edit them. All measurements were re-run against them
+  on 29.11.2026; every seeded result was identical to the earlier run. The player itself uses only
+  `Farbe`, `Zug`, `IllegalerZugException` and the interfaces, and keeps its own board.
+- Framework facts: the real `TicTacToe` takes the stone colour from `spieler.getFarbe()`, returns
+  `null` for a draw and also after any exception, and the prof's own `Wettkampf` calls `getName()`
+  on that result (NullPointerException on a drawn debug game; our copy handles it).
 - **One-move evaluation only:** the player scores the positions it can reach with one move; moves
   that end the game get their rule value (+1 win, 0 draw). Nothing deeper, no opponent replies.
 - **`Vollpruefung` and `Zustandszaehler` walk the game tree, but only as measuring tools** in the
   `auswertung` subpackage. The player must never call them. Keep that separation visible.
-- **Package name `gruppex` is a placeholder** until the group abbreviation is known.
+- **Package name `tictactoe.spieler.osfrsch`**, built from the surnames Osing, Franzen, Schierhold
+  like the task sheet's example `mamusch`. The group has no name; the user's idea
+  "uni-machine-learning" is not a legal Java package name (hyphens). Eclipse project:
+  `TicTacToeOsfrsch`.
 - **Honest parameter statement:** epsilon 0.3 looked slightly better than 0.5 at 200,000 games in
   the parameter study; the paper says so and does not claim 0.5 is optimal.
 - Sources in the paper are cited from memory of well-known works (Sutton & Barto, Watkins & Dayan,
   Tesauro, Mnih, Silver, Rumelhart); the task sheet requires the group to verify them.
+
+## Presentation (both parts, done)
+
+`praesentation/slides.md`, 26 slides, about 24 minutes by the per-slide estimates in the notes.
+**No slack left under the 25-minute limit**; adding a slide means cutting elsewhere.
+
+| Speaker | Slides | Content |
+|---|---|---|
+| Jan | 1–9 | title, agenda, part I problem, **tool slide (4: Python + Jupyter, why not KNIME)**, a), b), setup, stage 1, the two improvement measures |
+| Henning | 10–17 | stage 2, stages 3/4 + undersampling, assessment, model choice, process and result, part I conclusion, part II task, RL basics |
+| Jonas | 18–26 | table vs. network, solution overview, evaluation and move choice, learning process (code), proof of learning, exhaustive check, problems/extensions, overall conclusion, thanks |
+
+- Speaker notes (German) carry a time budget per slide, the handover sentences, and on the last
+  slide prepared answers to likely questions, grouped by speaker.
+- The user asked for three parts of roughly equal length: Jan starts with part I, Jonas does
+  mostly part II, Henning a bit of both. Keep that split when editing.
+- **The user's editor reformats `slides.md` on save** and inserts a blank line after `---`. That
+  breaks per-slide frontmatter (it then renders as slide text). Therefore: **no per-slide
+  frontmatter**; only the headmatter at the top of the file. The last slide is centred with a
+  wrapper `<div class="h-full flex flex-col items-center justify-center text-center">`.
+- Raw HTML tables in slides need `<tbody>` (otherwise Vue warns).
+- Part II figures (`rl_lernkurve`, `rl_verlustfolgen`) come from `bilder_teil2.py`, which reuses
+  `teil1_datamining/analyse/stil.py`. The class overview and the board are plain HTML/CSS
+  (`.klassen`, `table.brett` in `style.css`).
+- After any change: `npm run export`, check the page count (26) and look at the changed slides.
 
 ## Repository layout
 
@@ -130,19 +181,22 @@ teil1_datamining/
   analyse/                 Python: features.py, modelle.py, stil.py, 01..05 scripts, notebook
   ergebnisse/              generated figures, CSVs, logs, prediction files
   ausarbeitung/            main.tex -> ausarbeitung.pdf, screenshots/ for the appendix
-  praesentation/           slides.md (Slidev), style.css, components/Bild.vue, both PDFs
 teil2_reinforcement/
   ausfuehren.sh            build, train the shipped net, run all measurements (about 20 minutes)
-  TicTacToeGruppeX/        Eclipse project (.project, .classpath, bauen.sh)
+  TicTacToeOsfrsch/        Eclipse project (.project, .classpath, bauen.sh)
     lib/TicTacToe.jar        the prof's jar (incomplete)
-    rahmen_ersatz/           stand-ins for the classes missing from the jar
-    src/tictactoe/spieler/gruppex/             Spieler, TDLerner, NeuronalesNetz, Wertetabelle,
+    rahmen_quelltext/        the prof's sources of the classes missing from the jar (unchanged)
+    src/tictactoe/spieler/osfrsch/             Spieler, TDLerner, NeuronalesNetz, Wertetabelle,
                                                Bewertungsfunktion, Brett, wissen.txt
-    src/tictactoe/spieler/gruppex/auswertung/  Wettkampf, Training, Lernnachweis,
+    src/tictactoe/spieler/osfrsch/auswertung/  Wettkampf, Training, Lernnachweis,
                                                Parameterstudie, Vollpruefung, Zustandszaehler
   ergebnisse/              CSVs and logs (protokoll_*.txt)
   ausarbeitung/            main.tex -> ausarbeitung.pdf (plots read the CSVs via pgfplots)
-material/                prof's files (mostly untracked), shared by both parts
+praesentation/           one deck for both parts: slides.md (Slidev), style.css,
+                         components/Bild.vue, bilder_teil2.py, kopiere_bilder.sh, both PDFs
+material/                prof's files (mostly untracked), shared by both parts. Also holds BI
+                         lecture decks (`2_Reporting.ppt`, `3_OLAP.ppt`) that no task uses, the
+                         unreadable old chapter 5 and a duplicate of the part II task sheet
 .venv/                   Python environment for part 1 (repo root)
 ```
 
@@ -151,16 +205,21 @@ material/                prof's files (mostly untracked), shared by both parts
 ```sh
 # Part 1 (run from teil1_datamining/)
 ./ausfuehren.sh                                   # full analysis + notebook execution + HTML export
-cd praesentation && node screenshots.mjs          # notebook screenshots for the paper appendix
 cd ausarbeitung && latexmk -pdf -interaction=nonstopmode -jobname=ausarbeitung main.tex
-cd praesentation && ./kopiere_bilder.sh           # figures for both slide themes (re-runs training)
-cd praesentation && npm run export                # praesentation.pdf (dark) + praesentation_hell.pdf
 
 # Part 2 (run from teil2_reinforcement/)
-TicTacToeGruppeX/bauen.sh                         # javac into TicTacToeGruppeX/bin
+TicTacToeOsfrsch/bauen.sh                         # javac into TicTacToeOsfrsch/bin
 ./ausfuehren.sh                                   # training + all measurements -> ergebnisse/
 cd ausarbeitung && latexmk -pdf -interaction=nonstopmode -jobname=ausarbeitung main.tex
+
+# Presentation (run from praesentation/)
+./kopiere_bilder.sh                               # all figures, both themes (re-runs part 1 training)
+../.venv/bin/python bilder_teil2.py ../teil2_reinforcement/ergebnisse public/bilder_hell   # part 2 only (BETRUG_STIL=mocha -> public/bilder)
+npm run export                                    # praesentation.pdf (dark) + praesentation_hell.pdf
+node screenshots.mjs                              # notebook screenshots for the part 1 paper appendix
 ```
+
+If `npm run export` fails with a missing browser, run `npx playwright install chromium`.
 
 Python lives in `.venv/` at the repo root (`../.venv/bin/python` from part 1). Java: JDK 27 is
 installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25).
@@ -168,9 +227,11 @@ installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25
 ## Working rules for this repo
 
 - **Regenerate, don't hand-edit.** If an analysis changes, re-run that part's `ausfuehren.sh`, then
-  update the hard-coded numbers. Part 1: `ausarbeitung/main.tex`, `praesentation/slides.md`,
-  `README.md` (the results table in the paper is read from `ergebnisse/c_testergebnisse.tex`).
+  update the hard-coded numbers. Part 1: `ausarbeitung/main.tex`, `README.md` (the tables of test
+  results and undersampling are read from `ergebnisse/c_testergebnisse.tex` and
+  `c_undersampling.tex`).
   Part 2: `ausarbeitung/main.tex` (tables and text; the plots update themselves) and `README.md`.
+  Both parts: `praesentation/slides.md` holds hard-coded numbers from both `ergebnisse/` folders.
 - Part 2: `protokoll_wettkampf.txt` uses the prof's unseeded `Zufallsspieler`, so its numbers
   change on every run; the paper quotes them. All other part 2 results are seeded.
 - Part 2: do not run `bauen.sh` while a measurement is running (it deletes `bin/`).
@@ -182,18 +243,27 @@ installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25
 
 ## Open items
 
-1. **Incomplete jar:** ask the prof for (or re-download) the complete `TicTacToe.jar`, then delete
-   `rahmen_ersatz/` and re-run the part 2 measurements against the real framework.
-2. **Group abbreviation** for the Java package (`gruppex`) and **names and Matrikelnummern**
-   (`\gruppe` in both `main.tex`, the title slide, the three READMEs).
+1. **Matrikelnummern** are still `000000` in `\gruppe` of both `main.tex`; the user adds them
+   later. Names are in (title slide, both papers, three READMEs).
+2. **Rehearsal:** nobody has timed the presentation; the per-slide times are estimates.
 3. **Verify the literature references** in the part 2 paper (required by the task sheet footnote).
-4. **Presentation:** it is unclear whether part II must be presented on 11.12.2026. The existing
-   deck (23 slides) covers only part I and already fills the 20–25 minutes. Ask the prof.
-5. **Lecture chapter 5** (`material/5_ueberwachtesLernen_v64033.pdf`) is a truncated download
-   (exactly 8 MiB, unreadable). The part 1 paper cites the lecture three times (`\cite{skript}`);
-   these are unverified. Re-download and check.
-6. **AI-use declaration:** neither paper has one. The part 2 task sheet allows AI use but makes the
+4. **AI-use declaration:** neither paper has one. The part 2 task sheet allows AI use but makes the
    group responsible for checking statements and naming original sources.
-7. **Uncommitted work:** the folder move and all of part 2 (13.11.2026). No GitHub remote exists.
-8. Part 1 unknowns: Mustergliederung, page limit, deadline, whether listings plus notebook
+5. **Everything since commit `b23cdfa` is uncommitted (29.11.2026):** presentation moved to the
+   root and rewritten for both parts, original framework sources (`rahmen_quelltext/`, replacing
+   `rahmen_ersatz/`), re-run part 2 results, undersampling in part 1, lecture citations with slide
+   numbers. No GitHub remote exists. Commit only when the user asks.
+6. Part 1 unknowns: Mustergliederung, page limit, deadline, whether listings plus notebook
    screenshots count as "Screenshots zu dem in Teil d) durchgeführten Prozess".
+
+## Closed (for reference)
+
+- Lecture chapter 5 (`material/5_UeberwachtesLernenNeu_v51209.pdf`) was checked on 29.11.2026.
+  The part 1 paper's lecture citations carry slide numbers: F1 for unbalanced data (Folie 59), key
+  columns (Folie 47), cost/benefit cut-off (Folie 81), undersampling (Folien 236–238). The claim
+  about attributes with many values was reworded, because the lecture says it only about keys.
+  The lecture covers decision trees, Random Forest, logistic regression, naive Bayes, neural
+  networks and SVM, so all three of our methods are lecture methods.
+- Incomplete jar: resolved with the prof's sources, see part 2 decisions.
+- Full part 1 pipeline (`ausfuehren.sh` + `kopiere_bilder.sh`) was re-run on 29.11.2026 after the
+  undersampling change: apart from the new undersampling files, no result file changed.

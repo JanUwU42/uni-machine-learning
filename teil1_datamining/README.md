@@ -3,14 +3,14 @@
 Semesterbegleitende Leistung, Teil Data Mining, im Modul „Projekte und Fallstudien in der
 Wirtschaftsinformatik“ (Prof. Dr. Jürgen Priemer, Westfälische Hochschule, WS 2026/27).
 
-Gruppe: _Namen eintragen_
+Gruppe: Jan Osing, Henning Franzen, Jonas Schierhold
 
 ## Abgabe
 
 | Was | Datei |
 |---|---|
 | Ausarbeitung | `ausarbeitung/ausarbeitung.pdf` |
-| Präsentation | `praesentation/praesentation.pdf` |
+| Präsentation (beide Teile) | `../praesentation/praesentation.pdf` |
 | Vorhersage (Teil d) | `ergebnisse/Klassifizierungsdaten_Vorhersage.csv` |
 | Klassifizierungsdaten mit Vorhersage | `ergebnisse/Klassifizierungsdaten_mit_Vorhersage.csv` |
 | Aufgabenstellung | `../material/Aufgabenstellung_DataMining.pdf` |
@@ -32,7 +32,8 @@ Gruppe: _Namen eintragen_
 
   Verbesserungsmaßnahmen: ein per Kreuzvalidierung gewählter Schwellenwert (Stufe 2), Klassengewichte
   bzw. Oversampling (Stufe 3) und beides zusammen (Stufe 4). Der Schwellenwert allein genügt; der
-  Klassenausgleich bringt darüber hinaus nichts. Alle Stufen stehen in `ergebnisse/c_testergebnisse.csv`.
+  Klassenausgleich bringt darüber hinaus nichts. Dasselbe gilt für das Undersampling aus der Vorlesung,
+  das wir für alle drei Verfahren mit vier Anteilen verglichen haben (`ergebnisse/c_undersampling.csv`). Alle Stufen stehen in `ergebnisse/c_testergebnisse.csv`.
 - **d)** Random Forest mit Schwellenwert 0,12: 2.246 der 20.000 neuen Bestellungen werden als Betrug
   markiert.
 
@@ -54,7 +55,7 @@ analyse/                 Python-Code
                          Vorlesungsunterlagen liegen nur lokal, nicht im Repo
 ergebnisse/              Abbildungen, Kennzahlen, Protokolle, Vorhersagedateien
 ausarbeitung/            LaTeX-Quelle, PDF und Screenshots des Notebooks
-praesentation/           Slidev-Quelle und PDF (dunkel: Catppuccin Mocha, hell: Catppuccin Latte)
+../praesentation/        Slidev-Quelle und PDF der gemeinsamen Präsentation (dunkel: Catppuccin Mocha, hell: Catppuccin Latte)
 ```
 
 ## Reproduktion
@@ -70,14 +71,14 @@ python3 -m venv ../.venv          # die Umgebung liegt eine Ebene höher im Repo
 Ausarbeitung:
 
 ```sh
-(cd praesentation && npm install && npx playwright install chromium && node screenshots.mjs)   # Screenshots für den Anhang
+(cd ../praesentation && npm install && npx playwright install chromium && node screenshots.mjs)   # Screenshots für den Anhang
 cd ausarbeitung && latexmk -pdf -jobname=ausarbeitung main.tex
 ```
 
 Präsentation:
 
 ```sh
-cd praesentation
+cd ../praesentation
 npm install && npx playwright install chromium
 ./kopiere_bilder.sh                           # Abbildungen für beide Farbschemata bereitstellen (einige Minuten)
 npm run dev                                   # Präsentieren im Browser (Sprechernotizen im Presenter-Modus)

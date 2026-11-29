@@ -25,8 +25,8 @@
   literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1 {„}{{\glqq}}1 {“}{{\grqq}}1}
 
 % ---------------------------------------------------------------------------
-% TODO Gruppe: Namen und Matrikelnummern eintragen
-\newcommand{\gruppe}{Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)}
+% TODO Gruppe: Matrikelnummern eintragen (000000 ist ein Platzhalter)
+\newcommand{\gruppe}{Jan Osing (Matr.-Nr. 000000)\\Henning Franzen (Matr.-Nr. 000000)\\Jonas Schierhold (Matr.-Nr. 000000)}
 % ---------------------------------------------------------------------------
 
 \lstdefinestyle{code}{language=Python,keywordstyle=\color{blue!60!black}\bfseries,
@@ -101,7 +101,7 @@ reguläre Bestellungen. Die Klassen sind also stark unausgewogen.
   \enquote{nein} einstuft, erreicht bereits 94,2\,\% Accuracy, erkennt aber keinen einzigen
   Betrugsfall. Eine hohe Accuracy sagt hier also nichts über die Brauchbarkeit aus. Aussagekräftig
   sind Precision und Recall für die Klasse \enquote{ja} sowie der F1-Score, der laut Vorlesung
-  gerade bei unbalancierten Datasets nützlich ist~\cite{skript}.
+  gerade bei unbalancierten Datasets nützlich ist~\cite[Kap.~5, Folie~59]{skript}.
 \item \textbf{Lernverfahren bevorzugen die Mehrheitsklasse.} Die meisten Verfahren minimieren die
   Gesamtzahl der Fehler. Da Fehler bei der seltenen Klasse kaum ins Gewicht fallen, ist
   \enquote{immer nein} für das Verfahren eine bequeme Lösung~\cite{he}.
@@ -143,7 +143,7 @@ Außerdem fällt bei der Datenqualität auf:
 \item \attr{TIME_BEST} enthält ebenfalls das Platzhalterdatum; nur die Uhrzeit ist relevant.
 \item \attr{Z_CARD_ART} und \attr{Z_LAST_NAME} sind je nach Zahlungsmethode leer.
 \item \attr{BESTELLIDENT} ist eine Schlüsselspalte und darf nicht als unabhängiges Attribut verwendet
-  werden~\cite{skript}.
+  werden~\cite[Kap.~5, Folie~47]{skript}.
 \end{itemize}
 
 % ===========================================================================
@@ -169,8 +169,11 @@ eine einzige Tabellenzeile \enquote{flachgeklopft} wurde.
   (Abbildung~\ref{fig:artikel} links).
 \item \textbf{Artikelnummern sind nominal, sehen aber aus wie Zahlen.} Ein Werkzeug liest sie als
   numerisch ein und würde Aussagen wie \enquote{Artikelnummer $>$ 400.000} bilden, die fachlich
-  sinnlos sind. Als nominales Attribut haben sie wiederum 560 Ausprägungen. Solche Attribute mit sehr
-  vielen Ausprägungen sind für Entscheidungsbäume ungeeignet und begünstigen Overfitting~\cite{skript}.
+  sinnlos sind. Als nominales Attribut haben sie wiederum 560 Ausprägungen. Die Vorlesung
+  beschreibt das Problem für Schlüsselspalten: Jeder Wert führt zu genau einem Wert des Zielattributs,
+  der Baum wird breit und flach und taugt nicht zur Vorhersage~\cite[Kap.~5, Folie~47]{skript}. Für
+  ein Attribut mit 560 Ausprägungen und im Mittel nur 77 Bestellungen je Artikel gilt das in
+  abgeschwächter Form ebenfalls; es begünstigt Overfitting.
 \item \textbf{Starre Obergrenze und uneinheitliche Schreibweise.} Mehr als zehn Artikel lassen sich
   nicht abbilden. Zudem stehen 41 Nummern siebenstellig mit führender Null in den Daten
   (z.\,B. \texttt{0609500} statt \texttt{609500}); ohne Bereinigung wären das scheinbar andere Artikel.
@@ -330,7 +333,7 @@ Bestellung gilt aber nicht erst ab 50\,\% Betrugswahrscheinlichkeit als Betrug, 
 niedrigeren Schwellenwert. Gewählt wird je Verfahren der Schwellenwert, der in der Kreuzvalidierung
 auf den Trainingsdaten den höchsten F1-Score ergibt. Das entspricht der in der Vorlesung gezeigten
 Idee, die vorhergesagten Wahrscheinlichkeiten nicht pauschal bei 50\,\% abzuschneiden, sondern nach
-Kosten und Nutzen~\cite{skript}.
+Kosten und Nutzen~\cite[Kap.~5, Folie~81]{skript}.
 
 \paragraph{Maßnahme B: Ausgleich der Klassen beim Training (Stufe 3).} Die seltene Klasse erhält beim
 Training so viel Gewicht wie die häufige.
@@ -342,13 +345,20 @@ Training so viel Gewicht wie die häufige.
   keine Klassengewichte unterstützt. Wichtig: Das Oversampling erfolgt nur im Trainingsanteil.
   Testdaten bleiben unverändert, sonst wären die Kennzahlen geschönt.
 \end{itemize}
-Für das neuronale Netz haben wir zusätzlich SMOTE~\cite{smote} (künstlich erzeugte Betrugsfälle) und
-Undersampling (Weglassen regulärer Bestellungen) verglichen, jeweils mit eigens gewählter
-Regularisierung. In der Kreuzvalidierung war das einfache Oversampling die beste der drei Varianten
-(AUC 0,744 gegenüber 0,740 mit SMOTE und 0,739 mit Undersampling).
+Für das neuronale Netz haben wir zusätzlich SMOTE~\cite{smote} (künstlich erzeugte Betrugsfälle)
+verglichen, mit eigens gewählter Regularisierung. In der Kreuzvalidierung war das einfache
+Oversampling besser (AUC 0,744 gegenüber 0,740 mit SMOTE).
 
 \paragraph{Kombination (Stufe 4).} Nach dem Ausgleich melden die Modelle sehr viele Bestellungen.
 Deshalb wird auch hier der Schwellenwert per Kreuzvalidierung angepasst, diesmal nach oben.
+
+\paragraph{Vergleich: Undersampling wie in der Vorlesung.} Die Vorlesung behandelt ein
+unbalanciertes Betrugs-Dataset mit Undersampling: Die Mehrheitsklasse wird im Training verkleinert,
+im Beispiel auf 40\,\%, 20\,\% und 10\,\%~\cite[Kap.~5, Folien~236--238]{skript}. Wir haben das für
+alle drei Verfahren nachvollzogen: Im Trainingsanteil bleiben 40\,\%, 20\,\% oder 10\,\% der regulären
+Bestellungen oder genau so viele wie Betrugsfälle (1:1, das sind rund 6\,\%). Die Testdaten bleiben
+unverändert. Die Parameter der Verfahren sind dieselben wie zuvor, beim neuronalen Netz die des
+Oversamplings.
 
 \subsection{Ergebnisse mit Verbesserungsmaßnahmen}
 
@@ -404,6 +414,39 @@ dass die Accuracy hier das falsche Maß ist.
 Abbildung~\ref{fig:k4}) senkt die Zahl der Fehlalarme wieder. Das Ergebnis entspricht fast genau dem
 der Stufe 2: Precision 19 bis 21\,\%, Recall 34 bis 42\,\%.
 
+\paragraph{Undersampling.} Tabelle~\ref{tab:undersampling} zeigt die Ergebnisse auf den Testdaten.
+
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\caption{Undersampling für alle drei Verfahren, Testdaten. \enquote{Regulär}: Anteil der regulären
+Bestellungen, der im Training bleibt. CV: Kreuzvalidierung auf den Trainingsdaten
+(\texttt{ergebnisse/c\_undersampling.csv})}
+\label{tab:undersampling}
+\begin{tabular}{llr rrr rrrr r}
+\toprule
+ & & & \multicolumn{3}{c}{Schwellenwert 0,5} & \multicolumn{4}{c}{angepasster Schwellenwert} & \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-10}
+Verfahren & Regulär & CV-AUC & Prec. & Recall & F1 & Schw. & Prec. & Recall & F1 & CV-F1\\
+\midrule
+\tabinput{../ergebnisse/c_undersampling.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Bei Schwellenwert 0,5 hängt alles vom Anteil ab.} Bleiben 40\,\% der regulären
+  Bestellungen, sagen die Modelle weiter fast immer \enquote{nein} (Recall 0 bis 6\,\%). Bei 10\,\%
+  ergibt sich ein brauchbares Ergebnis (Recall 41 bis 51\,\%, Precision 16 bis 19\,\%). Bei 1:1
+  überschießen die Modelle wie in Stufe 3 (Recall 66 bis 72\,\%, Precision 11 bis 12\,\%). Der Anteil
+  wirkt also wie ein versteckter Schwellenwert.
+\item \textbf{Die Trennschärfe sinkt, je mehr Daten man weglässt.} Die AUC in der Kreuzvalidierung
+  fällt beim Random Forest von 0,751 ohne Undersampling auf 0,748 (40\,\%) und 0,738 (1:1), bei den
+  anderen Verfahren ähnlich. Weggelassene Bestellungen fehlen dem Modell als Lernmaterial.
+\item \textbf{Mit angepasstem Schwellenwert bleibt kein Vorteil.} Der F1-Score auf den Testdaten
+  liegt zwischen 0,228 und 0,271 und damit bei keiner der zwölf Varianten über dem des Random Forest
+  der Stufe 2 (0,272).
+\end{itemize}
+
 \subsection{Stellungnahme zu den Ergebnissen}
 
 \begin{itemize}
@@ -416,7 +459,10 @@ der Stufe 2: Precision 19 bis 21\,\%, Recall 34 bis 42\,\%.
   Trennschärfe (AUC) ist mit und ohne Ausgleich praktisch gleich. Der Klassenausgleich verschiebt
   lediglich alle Wahrscheinlichkeiten nach oben, und der Schwellenwert der Stufe 4 schiebt die Grenze
   wieder zurück. Der Ausgleich allein (Stufe 3) ist zwar besser als nichts, überschießt aber. Bei
-  diesen Daten ist er also eine mögliche, aber keine notwendige Maßnahme.
+  diesen Daten ist er also eine mögliche, aber keine notwendige Maßnahme. Dasselbe gilt für das
+  Undersampling aus der Vorlesung: Es kostet zusätzlich etwas Trennschärfe, weil Trainingsdaten
+  wegfallen. Sinnvoll bleibt es, wenn ein Werkzeug weder Schwellenwert noch Klassengewichte anbietet
+  oder die Datenmenge zu groß ist.
 \item \textbf{Die Modelle sind nützlich, aber weit von perfekt entfernt.} Der Random Forest der
   Stufe 2 markiert 679 der 6.000 Testbestellungen (11,3\,\%) und findet darin 140 der 349
   Betrugsfälle (40,1\,\%). Unter den markierten Bestellungen ist die Betrugsquote mit 20,6\,\% rund
@@ -479,7 +525,9 @@ eine echte Kostenmatrix für die Wahl des Schwellenwerts in Frage.
 \subsection{Wahl des Verfahrens}
 
 Die Wahl wurde anhand der Kreuzvalidierung auf den Trainingsdaten getroffen, nicht anhand der
-Testdaten. Tabelle~\ref{tab:auswahl} zeigt die Kandidaten.
+Testdaten. Kandidaten sind alle Varianten mit angepasstem Schwellenwert. Tabelle~\ref{tab:auswahl}
+zeigt die Stufen 2 und 4; die zwölf Undersampling-Varianten stehen in
+Tabelle~\ref{tab:undersampling} (Spalte CV-F1).
 
 \begin{table}[ht]
 \centering\small
@@ -503,7 +551,9 @@ zwischen 0,275 und 0,277, der des neuronalen Netzes zwischen 0,273 und 0,276. Ei
 Verfahren lässt sich aus dem F1-Score also nicht ablesen. Wir entscheiden deshalb nach folgender
 Regel: Varianten, deren F1-Score höchstens 0,005 unter dem besten liegt, gelten als gleichwertig;
 unter ihnen entscheidet die AUC. Danach fällt die Wahl auf den \textbf{Random Forest mit angepasstem
-Schwellenwert (Stufe 2)}. Für ihn spricht außerdem:
+Schwellenwert (Stufe 2)}. Von den Undersampling-Varianten liegt nur die logistische Regression
+mit 40\,\% in dieser Spanne (F1 0,273); ihre AUC ist nicht höher als die des Random Forest. Für den
+Random Forest spricht außerdem:
 
 \begin{itemize}
 \item \textbf{Stabilität.} Seine Ergebnisse hängen am wenigsten vom Zufallsstartwert ab, und er
@@ -660,7 +710,7 @@ ja/nein entscheiden, sondern die Prüfung der Bestellungen nach Risiko priorisie
 \item \textbf{c)} Ohne Gegenmaßnahme erkennen logistische Regression, Random Forest und neuronales
   Netz praktisch keinen Betrugsfall. Mit angepasstem Schwellenwert werden 35 bis 40\,\% der
   Betrugsfälle bei rund 20\,\% Precision gefunden. Ein zusätzlicher Ausgleich der Klassen
-  (Klassengewichte, Oversampling) verbessert das Ergebnis nicht weiter.
+  (Klassengewichte, Oversampling, Undersampling) verbessert das Ergebnis nicht weiter.
 \item \textbf{d)} Der Random Forest mit angepasstem Schwellenwert wurde gewählt und markiert 2.246 der
   20.000 neuen Bestellungen als Betrug.
 \end{itemize}

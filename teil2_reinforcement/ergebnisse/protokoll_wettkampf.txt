@@ -1,73 +1,139 @@
 Vor dem Training
 Zufall gegen Lernender Spieler
 =======================================================
-Gewinne Zufall: 744. Gewinne Lernender Spieler: 902. Unentschieden: 354
+Gewinne Zufall: 827. Gewinne Lernender Spieler: 836. Unentschieden: 337
 
 Starte Training mit 200000 Iterationen. Bitte haben Sie etwas Geduld!
-Training beendet. Gesamtdauer in Sekunden: 15
+Training beendet. Gesamtdauer in Sekunden: 14
 Zufall gegen Lernender Spieler
 =======================================================
-Gewinne Zufall: 13. Gewinne Lernender Spieler: 1839. Unentschieden: 148
+Gewinne Zufall: 6. Gewinne Lernender Spieler: 1851. Unentschieden: 143
 
 Ein Einzelspiel im DEBUG-Modus, lernender Spieler startet mit X
 ===============================================================
-Lernender Spieler (X) setzt auf Zeile 0, Spalte 0
-X _ _
-_ _ _
-_ _ _
+_____________
+|   |   |   |
+| X | _ | _ |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
-Zufall (O) setzt auf Zeile 1, Spalte 0
-X _ _
-O _ _
-_ _ _
+_____________
+|   |   |   |
+| X | _ | _ |
+|___|___|___|
+|   |   |   |
+| O | _ | _ |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
-Lernender Spieler (X) setzt auf Zeile 0, Spalte 2
-X _ X
-O _ _
-_ _ _
+_____________
+|   |   |   |
+| X | _ | X |
+|___|___|___|
+|   |   |   |
+| O | _ | _ |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
-Zufall (O) setzt auf Zeile 2, Spalte 0
-X _ X
-O _ _
-O _ _
+_____________
+|   |   |   |
+| X | _ | X |
+|___|___|___|
+|   |   |   |
+| O | _ | O |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
-Lernender Spieler (X) setzt auf Zeile 0, Spalte 1
-X X X
-O _ _
-O _ _
+_____________
+|   |   |   |
+| X | X | X |
+|___|___|___|
+|   |   |   |
+| O | _ | O |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
 Gewonnen hat: Lernender Spieler
 
 Ein Einzelspiel im DEBUG-Modus, lernender Spieler zweiter mit O
 ===============================================================
-Zufall (X) setzt auf Zeile 0, Spalte 2
-_ _ X
-_ _ _
-_ _ _
+_____________
+|   |   |   |
+| _ | _ | X |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
-Lernender Spieler (O) setzt auf Zeile 1, Spalte 1
-_ _ X
-_ O _
-_ _ _
+_____________
+|   |   |   |
+| _ | _ | X |
+|___|___|___|
+|   |   |   |
+| _ | O | _ |
+|___|___|___|
+|   |   |   |
+| _ | _ | _ |
+|___|___|___|
 
-Zufall (X) setzt auf Zeile 1, Spalte 2
-_ _ X
-_ O X
-_ _ _
+_____________
+|   |   |   |
+| _ | _ | X |
+|___|___|___|
+|   |   |   |
+| _ | O | _ |
+|___|___|___|
+|   |   |   |
+| X | _ | _ |
+|___|___|___|
 
-Lernender Spieler (O) setzt auf Zeile 2, Spalte 2
-_ _ X
-_ O X
-_ _ O
+_____________
+|   |   |   |
+| _ | _ | X |
+|___|___|___|
+|   |   |   |
+| _ | O | O |
+|___|___|___|
+|   |   |   |
+| X | _ | _ |
+|___|___|___|
 
-Zufall (X) setzt auf Zeile 1, Spalte 0
-_ _ X
-X O X
-_ _ O
+_____________
+|   |   |   |
+| _ | _ | X |
+|___|___|___|
+|   |   |   |
+| _ | O | O |
+|___|___|___|
+|   |   |   |
+| X | _ | X |
+|___|___|___|
 
-Lernender Spieler (O) setzt auf Zeile 0, Spalte 0
-O _ X
-X O X
-_ _ O
+_____________
+|   |   |   |
+| _ | _ | X |
+|___|___|___|
+|   |   |   |
+| O | O | O |
+|___|___|___|
+|   |   |   |
+| X | _ | X |
+|___|___|___|
 
 Gewonnen hat: Lernender Spieler

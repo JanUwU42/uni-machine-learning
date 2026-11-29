@@ -2,6 +2,18 @@ Verfahren;Stufe;Ausgleich;Schwellenwert;CV_AUC;CV_AP;CV_Precision;CV_Recall;CV_A
 Neuronales Netz;Schwellenwert;False;0,12;0,7477947368969431;0,18845614817898676;0,20766423357664235;0,4073013600572656;0,8750416666666667;0,27507855934251874;True
 Random Forest;Schwellenwert;False;0,12;0,7508591783019155;0,18265022974457468;0,20897196261682244;0,4001431639226915;0,8769166666666667;0,27455795677799605;True
 Logistische Regression;Schwellenwert;False;0,13;0,7505418842831025;0,18627830655887023;0,2148997134670487;0,3758052970651396;0,88375;0,2734375;True
+Logistische Regression;Undersampling 40 % + Schwellenwert;False;0,28;0,750465434761053;;;;;0,2728266812465828;True
 Neuronales Netz;Ausgleich + Schwellenwert;True;0,65;0,7443534316508811;0,18474597265178633;0,21502269913330582;0,37294201861130993;0,88425;0,27277486910994764;True
+Logistische Regression;Undersampling 20 % + Schwellenwert;False;0,41;0,7479355699642813;;;;;0,26874391431353456;False
 Logistische Regression;Ausgleich + Schwellenwert;True;0,68;0,7492844574923081;0,18227743791000806;0,20308483290488433;0,39584824624194703;0,8744166666666666;0,2684466019417476;False
 Random Forest;Ausgleich + Schwellenwert;True;0,52;0,7493838038678962;0,17559284148343182;0,19626168224299065;0,42090193271295634;0,8659583333333334;0,26769861142727064;False
+Neuronales Netz;Undersampling 20 % + Schwellenwert;False;0,36;0,7429413956775491;;;;;0,26599496221662466;False
+Random Forest;Undersampling 40 % + Schwellenwert;False;0,23;0,7484113368117338;;;;;0,2652281411553158;False
+Neuronales Netz;Undersampling 40 % + Schwellenwert;False;0,21;0,7423501628162636;;;;;0,26413043478260867;False
+Neuronales Netz;Undersampling 10 % + Schwellenwert;False;0,51;0,7420368591204739;;;;;0,26266169699627273;False
+Logistische Regression;Undersampling 10 % + Schwellenwert;False;0,57;0,7444456524496418;;;;;0,25908447380840016;False
+Neuronales Netz;Undersampling 1:1 + Schwellenwert;False;0,65;0,7387462677416174;;;;;0,2589803012746234;False
+Random Forest;Undersampling 20 % + Schwellenwert;False;0,36;0,7449720900656444;;;;;0,2589118198874296;False
+Random Forest;Undersampling 10 % + Schwellenwert;False;0,51;0,7401650492610127;;;;;0,252548656163114;False
+Logistische Regression;Undersampling 1:1 + Schwellenwert;False;0,67;0,7418138760696242;;;;;0,25226820092940916;False
+Random Forest;Undersampling 1:1 + Schwellenwert;False;0,61;0,7375586082652701;;;;;0,25039123630672927;False

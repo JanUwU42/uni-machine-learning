@@ -44,8 +44,8 @@
   \begin{tabular}{@{}c|c|c@{}}#1&#2&#3\\\hline#4&#5&#6\\\hline#7&#8&#9\end{tabular}\endgroup}
 
 % ---------------------------------------------------------------------------
-% TODO Gruppe: Namen und Matrikelnummern eintragen
-\newcommand{\gruppe}{Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)\\Vorname Nachname (Matr.-Nr. 000000)}
+% TODO Gruppe: Matrikelnummern eintragen (000000 ist ein Platzhalter)
+\newcommand{\gruppe}{Jan Osing (Matr.-Nr. 000000)\\Henning Franzen (Matr.-Nr. 000000)\\Jonas Schierhold (Matr.-Nr. 000000)}
 % ---------------------------------------------------------------------------
 
 \begin{document}
@@ -245,7 +245,7 @@ Die Tabelle haben wir als Vergleich mit implementiert (Abschnitt~\ref{sec:vergle
 \draw[nutzt] (td.east) -- ++(0.35,0) |- (br.west);
 \draw[nutzt] (sp.south) -- ++(0,-0.35) -| (br.south);
 \end{tikzpicture}
-\caption{Klassen des Spielers (Paket \texttt{tictactoe.spieler.gruppex}). Gestrichelt:
+\caption{Klassen des Spielers (Paket \texttt{tictactoe.spieler.osfrsch}). Gestrichelt:
 implementiert die Schnittstelle. Durchgezogen: benutzt.}
 \label{fig:klassen}
 \end{figure}
@@ -264,6 +264,12 @@ eigentliche Lösung, \texttt{Wertetabelle} die Vergleichsvariante.
 Das neuronale Netz haben wir selbst geschrieben (rund 130 Zeilen), ein Framework wird nicht
 benutzt. Daneben gibt es das Unterpaket \texttt{auswertung} mit Programmen für Training, Wettkampf
 und Messungen. Diese Programme gehören nicht zum Spieler; er funktioniert ohne sie.
+
+Die Datei \texttt{TicTacToe.jar} enthält nur die Schnittstellen, die Beispielspieler und
+\texttt{Wettkampf}. Die übrigen Klassen des Rahmenprogramms (\texttt{TicTacToe}, \texttt{Farbe},
+\texttt{Zug}, \texttt{Spielfeld} und weitere) liegen als unveränderte, von Herrn Priemer
+bereitgestellte Quelltexte im Ordner \texttt{rahmen\_quelltext} des Projekts. Unser Spieler
+benutzt davon nur \texttt{Farbe}, \texttt{Zug} und \texttt{IllegalerZugException}.
 
 \subsection{Was bewertet wird}
 \label{sec:bewertung}
@@ -389,14 +395,14 @@ je 2.000 Partien gegen den \texttt{Zufallsspieler} spielen, die Hälfte davon mi
 
 \begin{lstlisting}[style=ausgabe]
 Vor dem Training
-Gewinne Zufall: 744. Gewinne Lernender Spieler: 902. Unentschieden: 354
+Gewinne Zufall: 827. Gewinne Lernender Spieler: 836. Unentschieden: 337
 
 Starte Training mit 200000 Iterationen. Bitte haben Sie etwas Geduld!
-Training beendet. Gesamtdauer in Sekunden: 15
-Gewinne Zufall: 13. Gewinne Lernender Spieler: 1839. Unentschieden: 148
+Training beendet. Gesamtdauer in Sekunden: 14
+Gewinne Zufall: 6. Gewinne Lernender Spieler: 1851. Unentschieden: 143
 \end{lstlisting}
 
-Die Zahl der Niederlagen sinkt von 744 auf 13, die der Siege steigt von 902 auf 1.839. Der
+Die Zahl der Niederlagen sinkt von 827 auf 6, die der Siege steigt von 836 auf 1.851. Der
 \texttt{Zufallsspieler} hat keinen festen Zufallsstartwert, bei einer Wiederholung weichen die
 Zahlen deshalb leicht ab.
 
@@ -499,7 +505,7 @@ reines Messwerkzeug, das der Spieler weder beim Lernen noch beim Spielen benutzt
 Das Ergebnis steht rechts in Abbildung~\ref{fig:lernkurve} und in den letzten Spalten von
 Tabelle~\ref{tab:lernkurve}: Der untrainierte Spieler verliert im Mittel gegen 367 Zugfolgen,
 nach 200.000 Partien gegen 4,4 und nach einer Million Partien bei allen fünf Startwerten gegen
-keine mehr. Das ausgelieferte Netz (Startwert 1, eine Million Partien, Trainingsdauer 74
+keine mehr. Das ausgelieferte Netz (Startwert 1, eine Million Partien, Trainingsdauer 69
 Sekunden) erreicht:
 
 \begin{lstlisting}[style=ausgabe]
@@ -575,13 +581,6 @@ Rechenzeit) verliert er gegen keinen Gegner mehr, weder mit X noch mit O.
 \paragraph{Festgestellte Probleme}
 
 \begin{itemize}
-\item \textbf{Unvollständige JAR-Datei.} Die uns vorliegende \texttt{TicTacToe.jar} enthält nur
-die Schnittstellen, die beiden Beispielspieler und \texttt{Wettkampf}. Die Klassen
-\texttt{TicTacToe}, \texttt{Farbe}, \texttt{Zug}, \texttt{Spielfeld}, \texttt{Spielstand},
-\texttt{IllegalerZugException} und \texttt{AbbruchNachIterationen} fehlen. Wir haben sie nach dem
-Javadoc nachgebaut und in einem eigenen Quellordner (\texttt{rahmen\_ersatz}) abgelegt, der
-gelöscht werden kann, sobald die vollständige Bibliothek vorliegt. Unser Spieler benutzt davon
-nur \texttt{Farbe}, \texttt{Zug} und \texttt{IllegalerZugException}.
 \item \textbf{Zu wenig Exploration.} Die erste Version mit $\varepsilon = 0{,}1$ lernte
 langsam und blieb als O schwach (Abschnitt~\ref{sec:parameter}). Erst der Vergleich mit der
 Wertetabelle zeigte, dass der Lernprozess selbst richtig war und das Problem bei Exploration und
