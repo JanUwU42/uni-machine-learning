@@ -3,16 +3,16 @@
 Semesterbegleitende Leistung, Teil II: Bestärkendes Lernen (Prof. Dr. Jürgen Priemer,
 Westfälische Hochschule, WS 2026/27).
 
-Gruppe: _Namen eintragen_
+Gruppe: Jan Osing, Henning Franzen, Jonas Schierhold
 
 ## Abgabe
 
 | Was | Wo |
 |---|---|
 | Ausarbeitung | `ausarbeitung/ausarbeitung.pdf` |
-| Eclipse-Projekt mit dem gesamten Quelltext | `TicTacToeGruppeX/` |
-| Unser Spieler | `TicTacToeGruppeX/src/tictactoe/spieler/gruppex/Spieler.java` |
-| Trainiertes Netz | `TicTacToeGruppeX/src/tictactoe/spieler/gruppex/wissen.txt` |
+| Eclipse-Projekt mit dem gesamten Quelltext | `TicTacToeOsfrsch/` |
+| Unser Spieler | `TicTacToeOsfrsch/src/tictactoe/spieler/osfrsch/Spieler.java` |
+| Trainiertes Netz | `TicTacToeOsfrsch/src/tictactoe/spieler/osfrsch/wissen.txt` |
 | Messergebnisse und Protokolle | `ergebnisse/` |
 
 ## Ergebnis in Kürze
@@ -32,16 +32,16 @@ trainiert und verliert gegen keinen Gegner mehr, weder mit X noch mit O.
 
 ## Benutzung in Eclipse
 
-1. *File > Import > General > Existing Projects into Workspace*, Ordner `TicTacToeGruppeX` wählen.
+1. *File > Import > General > Existing Projects into Workspace*, Ordner `TicTacToeOsfrsch` wählen.
    `lib/TicTacToe.jar` ist bereits eingebunden. Benötigt wird ein JDK ab Version 17 (entwickelt
    mit JDK 25 als Zielversion).
-2. Wettkampf starten: `tictactoe.spieler.gruppex.auswertung.Wettkampf` als *Java Application*
+2. Wettkampf starten: `tictactoe.spieler.osfrsch.auswertung.Wettkampf` als *Java Application*
    ausführen. Das ist die Klasse `Wettkampf` aus dem Rahmenprogramm mit unserem Spieler:
    2.000 Partien gegen den Zufallsspieler, 200.000 Trainingspartien, wieder 2.000 Partien.
 3. Eigener Wettkampf: `new Spieler("Name")` liefert den fertig trainierten Spieler (lädt
    `wissen.txt`), `Spieler.untrainiert("Name", startwert)` einen untrainierten.
 
-Weitere Programme im Paket `tictactoe.spieler.gruppex.auswertung`:
+Weitere Programme im Paket `tictactoe.spieler.osfrsch.auswertung`:
 
 | Klasse | Zweck |
 |---|---|
@@ -54,24 +54,22 @@ Weitere Programme im Paket `tictactoe.spieler.gruppex.auswertung`:
 ## Ohne Eclipse
 
 ```sh
-TicTacToeGruppeX/bauen.sh      # übersetzt nach TicTacToeGruppeX/bin
-java -cp TicTacToeGruppeX/bin:TicTacToeGruppeX/lib/TicTacToe.jar tictactoe.spieler.gruppex.auswertung.Wettkampf
+TicTacToeOsfrsch/bauen.sh      # übersetzt nach TicTacToeOsfrsch/bin
+java -cp TicTacToeOsfrsch/bin:TicTacToeOsfrsch/lib/TicTacToe.jar tictactoe.spieler.osfrsch.auswertung.Wettkampf
 ./ausfuehren.sh                # Training und alle Messungen, schreibt ergebnisse/ (rund 20 Minuten)
 cd ausarbeitung && latexmk -pdf -jobname=ausarbeitung main.tex
 ```
 
 ## Hinweis zur JAR-Datei
 
-Die uns vorliegende `TicTacToe.jar` enthält nur die Schnittstellen, die Beispielspieler und
-`Wettkampf`. Die Klassen `TicTacToe`, `Farbe`, `Zug`, `Spielfeld`, `Spielstand`,
-`IllegalerZugException`, `AbbruchNachIterationen` und `AbbruchNachZeit` fehlen darin. Wir haben sie
-nach dem Javadoc nachgebaut; sie liegen getrennt im Quellordner `TicTacToeGruppeX/rahmen_ersatz/`.
-Liegt eine vollständige JAR-Datei vor: `lib/TicTacToe.jar` ersetzen, den Ordner `rahmen_ersatz`
-löschen (und in Eclipse aus dem Build Path entfernen). Unser Spieler selbst benutzt aus dem
-Rahmenprogramm nur `Farbe`, `Zug`, `IllegalerZugException` und die Schnittstellen.
+`lib/TicTacToe.jar` enthält nur die Schnittstellen, die Beispielspieler und `Wettkampf`. Die
+übrigen Klassen des Rahmenprogramms (`TicTacToe`, `Farbe`, `Zug`, `Spielfeld`, `Spielstand`,
+`IllegalerZugException`, `AbbruchNachIterationen`, `AbbruchNachZeit`) liegen als unveränderte, von
+Herrn Priemer bereitgestellte Quelltexte im Quellordner `TicTacToeOsfrsch/rahmen_quelltext/`.
+Unser Spieler selbst benutzt aus dem Rahmenprogramm nur `Farbe`, `Zug`, `IllegalerZugException`
+und die Schnittstellen.
 
 ## Paketname
 
-Das Paket heißt vorläufig `tictactoe.spieler.gruppex`. Für das endgültige Gruppenkürzel in Eclipse
-*Refactor > Rename* auf dem Paket ausführen (benennt auch das Unterpaket `auswertung` um) und den
-Namen in `bauen.sh`, `ausfuehren.sh` und der Ausarbeitung anpassen.
+Das Paket heißt `tictactoe.spieler.osfrsch`, gebildet aus den Nachnamen Osing, Franzen und
+Schierhold nach dem Muster der Aufgabenstellung (dort `mamusch`).

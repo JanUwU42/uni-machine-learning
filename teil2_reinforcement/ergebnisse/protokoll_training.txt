@@ -4,7 +4,7 @@ Bewertung der neun Eröffnungszüge vor dem Training:
   -0.12  -0.22  -0.18  
   -0.12  -0.21  -0.24  
   -0.12  -0.09  -0.32  
-1000000 Partien gegen sich selbst in 74 Sekunden
+1000000 Partien gegen sich selbst in 69 Sekunden
 Bewertung der neun Eröffnungszüge nach dem Training:
   +0.09  -0.15  +0.11  
   +0.08  +0.05  +0.09  
@@ -19,4 +19,4 @@ Bewertung der Züge von O:
   -1.00  -1.00  -0.99  
 Alle Zugfolgen eines Gegners, Spieler als X: 94 Partien, 89 Siege, 5 Remis, 0 Niederlagen
 Alle Zugfolgen eines Gegners, Spieler als O: 473 Partien, 372 Siege, 101 Remis, 0 Niederlagen
-Gespeichert: TicTacToeGruppeX/src/tictactoe/spieler/gruppex/wissen.txt
+Gespeichert: TicTacToeOsfrsch/src/tictactoe/spieler/osfrsch/wissen.txt

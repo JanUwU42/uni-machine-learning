@@ -3,8 +3,8 @@
 __pycache__/
 .ipynb_checkpoints/
 node_modules/
-teil1_datamining/praesentation/dist/
-teil1_datamining/praesentation/.slidev/
+praesentation/dist/
+praesentation/.slidev/
 
 # LaTeX-Hilfsdateien
 */ausarbeitung/*.aux
@@ -22,7 +22,7 @@ material/*
 !material/2_Teilaufgabe_ReinforcementLearning.pdf
 
 # Java
-teil2_reinforcement/TicTacToeGruppeX/bin/
+teil2_reinforcement/TicTacToeOsfrsch/bin/
 
 .DS_Store
-teil1_datamining/praesentation/.bilder_mocha/
+praesentation/.bilder_mocha/

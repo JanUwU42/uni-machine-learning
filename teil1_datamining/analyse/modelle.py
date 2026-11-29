@@ -26,11 +26,25 @@ PARAMETER = {
 # Regularisierung; alpha wurde dafür getrennt gewählt (02_parameterwahl.py, Abschnitt 2).
 PARAMETER_AUSGLEICH = {"Neuronales Netz": {"alpha": 10.0}}
 RESAMPLER = {"oversampling": RandomOverSampler, "smote": SMOTE, "undersampling": RandomUnderSampler}
+# Undersampling wie in der Vorlesung (Kapitel 5.4): Anteil der regulären Bestellungen, der im
+# Training bleibt. "1:1" reduziert sie auf die Zahl der Betrugsfälle.
+UNDERSAMPLING_ANTEILE = [0.4, 0.2, 0.1, "1:1"]
+
+
+class BehalteAnteil:
+    """Sampling-Strategie für RandomUnderSampler: behält alle Betrugsfälle (Klasse 1) und nur den
+    angegebenen Anteil der regulären Bestellungen (Klasse 0)."""
+
+    def __init__(self, anteil: float):
+        self.anteil = anteil
+
+    def __call__(self, y):
+        return {0: int(round(self.anteil * int((y == 0).sum())))}
 
 
 def baue_modell(verfahren: str, ausgleich: bool, artikel_risiko: bool = False,
                 parameter: dict | None = None, resampling: str = "oversampling",
-                seed: int = SEED) -> Pipeline:
+                seed: int = SEED, undersampling: float | str | None = None) -> Pipeline:
     """Vollständige Pipeline: Rohdaten -> Merkmale -> (Skalierung/Resampling) -> Klassifikator.
 
     ausgleich=True:
@@ -39,20 +53,37 @@ def baue_modell(verfahren: str, ausgleich: bool, artikel_risiko: bool = False,
       * Neuronales Netz: Resampling nur im Trainingsanteil (Standard: zufälliges Oversampling
         der Betrugsfälle), da der MLP in scikit-learn keine Klassengewichte unterstützt.
     parameter überschreibt einzelne Werte aus PARAMETER (für die Parameterwahl).
+    undersampling (0.4, 0.2, 0.1 oder "1:1"): Vergleichsvariante nach der Vorlesung für alle drei
+      Verfahren. Im Trainingsanteil bleibt nur dieser Anteil der regulären Bestellungen; es gibt
+      dann keine Klassengewichte und kein Oversampling (ausgleich muss False sein). Das neuronale
+      Netz verwendet dabei die stärkere Regularisierung aus PARAMETER_AUSGLEICH.
     """
-    p = {**PARAMETER[verfahren], **(PARAMETER_AUSGLEICH.get(verfahren, {}) if ausgleich else {}),
+    if undersampling is not None and ausgleich:
+        raise ValueError("undersampling und ausgleich schließen sich aus")
+    resample = ausgleich or undersampling is not None
+    p = {**PARAMETER[verfahren], **(PARAMETER_AUSGLEICH.get(verfahren, {}) if resample else {}),
          **(parameter or {})}
     schritte = [("aufbereitung", Aufbereitung(artikel_risiko=artikel_risiko))]
+
+    def reduziere():
+        if undersampling is not None:
+            strategie = "auto" if undersampling == "1:1" else BehalteAnteil(float(undersampling))
+            schritte.append(("undersampling", RandomUnderSampler(sampling_strategy=strategie,
+                                                                 random_state=seed)))
+
     if verfahren == "Logistische Regression":
         schritte.append(("skalierung", StandardScaler()))
+        reduziere()
         schritte.append(("modell", LogisticRegression(
             max_iter=2000, class_weight="balanced" if ausgleich else None, **p)))
     elif verfahren == "Random Forest":
+        reduziere()
         schritte.append(("modell", RandomForestClassifier(
             n_estimators=300, n_jobs=-1, random_state=seed,
             class_weight="balanced_subsample" if ausgleich else None, **p)))
     elif verfahren == "Neuronales Netz":
         schritte.append(("skalierung", StandardScaler()))
+        reduziere()
         if ausgleich:
             schritte.append(("resampling", RESAMPLER[resampling](random_state=seed)))
         # Training bis zur Konvergenz (Trainingsfehler verbessert sich 10 Epochen lang nicht mehr).
