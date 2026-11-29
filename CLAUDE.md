@@ -19,7 +19,7 @@ in English unless they switch.
 - **One presentation covers both parts** (`praesentation/` at the repo root); see the section
   "Presentation" below. Group: Jan Osing (the user), Henning Franzen, Jonas Schierhold.
 - **Submission:** by mail to the prof or as a GitHub repository. We chose a GitHub repo
-  (private); remote `origin` is `git@github.com:JanUwU42/uni-data-mining.git`.
+  (private); remote `origin` is `git@github.com:JanUwU42/uni-machine-learning.git`.
 - Source: `material/0_OrganisatorischesUndPruefungsleistung.pdf`.
 
 ## Confirmed by the prof
@@ -173,6 +173,12 @@ text, so **treat the 25-minute limit as tight** until someone has timed a rehear
   frontmatter**; only the headmatter at the top of the file. The last slide is centred with a
   wrapper `<div class="h-full flex flex-col items-center justify-center text-center">`.
 - Raw HTML tables in slides need `<tbody>` (otherwise Vue warns).
+- **Animations (added 29.11.2026, deliberately few because time is tight):** global
+  `transition: slide-left`; `v-motion` entrances on the title and the class chain (slide 19, no
+  click needed); click reveals on slides 5 (underline 94,2 %), 8, 10, 20 (board: position, then
+  values, then chosen move), 21 (code line highlighting, 4 clicks), 23, 25. Eleven clicks in
+  total; the notes carry `[click]` markers. The PDF export shows the final state of each slide
+  and stays at 26 pages.
 - Part II figures (`rl_lernkurve`, `rl_verlustfolgen`) come from `bilder_teil2.py`, which reuses
   `teil1_datamining/analyse/stil.py`. The class overview and the board are plain HTML/CSS
   (`.klassen`, `table.brett` in `style.css`).
@@ -254,7 +260,7 @@ installed locally, `bauen.sh` compiles with `--release 25` (the prof uses JDK 25
 3. **Verify the literature references** in the part 2 paper (required by the task sheet footnote).
 4. **AI-use declaration:** neither paper has one. The part 2 task sheet allows AI use but makes the
    group responsible for checking statements and naming original sources.
-5. **Review fixes of 29.11.2026 are uncommitted** (last commit `9c085c6`). Commit and push only
+5. Everything is committed and pushed as of 29.11.2026. Commit and push only
    when the user asks.
 6. Part 1 unknowns: Mustergliederung, page limit, deadline, whether listings plus notebook
    screenshots count as "Screenshots zu dem in Teil d) durchgeführten Prozess".

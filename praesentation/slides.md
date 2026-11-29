@@ -4,7 +4,7 @@ title: Betrugserkennung und selbstlernendes Tic-Tac-Toe
 info: Projekte und Fallstudien in der Wirtschaftsinformatik – Teil I Data Mining, Teil II Bestärkendes Lernen
 colorSchema: auto
 aspectRatio: 16/9
-transition: none
+transition: slide-left
 fonts:
   provider: none
   sans: Helvetica Neue, Helvetica, Arial, sans-serif
@@ -13,11 +13,15 @@ layout: cover
 class: text-center
 ---
 
+<div v-motion :initial="{ y: 30, opacity: 0 }" :enter="{ y: 0, opacity: 1, transition: { duration: 700 } }">
+
 # Maschinelles Lernen in zwei Aufgaben
 
 Teil I: Betrugserkennung im Online-Handel · Teil II: Ein selbstlernender Tic-Tac-Toe-Spieler
 
-<div class="mt-10 text-sm opacity-80">
+</div>
+
+<div class="mt-10 text-sm opacity-80" v-motion :initial="{ opacity: 0 }" :enter="{ opacity: 0.8, transition: { delay: 600, duration: 700 } }">
 
 Projekte und Fallstudien in der Wirtschaftsinformatik · Prof. Dr. Jürgen Priemer
 
@@ -151,7 +155,7 @@ Nachteil ehrlich nennen: kein grafischer Ablauf auf einen Blick. Dafür zeigen w
 
 **Warum erschwert das das Data Mining?**
 
-- Wer immer „nein“ sagt, hat **94,2 % Accuracy** und findet keinen einzigen Betrug
+- Wer immer „nein“ sagt, hat <span v-mark.underline.orange="1">**94,2 % Accuracy**</span> und findet keinen einzigen Betrug
 - Lernverfahren minimieren die Gesamtfehler und bevorzugen die Mehrheitsklasse
 - Wenige Beispiele für die interessante Klasse
 - Kein einzelnes Merkmal trennt deutlich: Neukunden 8,1 % statt 3,5 %
@@ -160,7 +164,7 @@ Nachteil ehrlich nennen: kein grafischer Ablauf auf einen Blick. Dafür zeigen w
 </div>
 
 <!--
-[65 s] Das ist die zentrale Beobachtung von Teil I. Den Satz mit den 94,2 % betonen, er kommt gleich wieder.
+[65 s] Das ist die zentrale Beobachtung von Teil I. Den Satz mit den 94,2 % betonen, er kommt gleich wieder. (Ein Klick unterstreicht ihn.)
 Konsequenz: Accuracy ist hier das falsche Maß. Wir schauen auf Precision und Recall für die Klasse „ja“.
 Es gibt Risikofaktoren (Neukunde, keine E-Mail, hohe Mahnstufe), aber selbst in auffälligen Gruppen sind über 75 % der Bestellungen regulär.
 -->
@@ -264,14 +268,15 @@ Die Testdaten wurden nur für die Bewertung am Ende benutzt.
 
 <Bild name="c_konfusion_1" class="h-80 mx-auto" />
 
-<div class="text-center mt-2">
+<div v-click class="text-center mt-2">
 
 Alle drei Verfahren sagen praktisch immer „nein“: **Accuracy 94,2 %, Recall höchstens 1,4 %**
 
 </div>
 
 <!--
-[45 s] Das ist genau das triviale Modell aus Teil a. Die Beobachtung von dort bestätigt sich vollständig.
+[45 s] Erst das Bild wirken lassen, dann per Klick die Ergebniszeile.
+[click] Das ist genau das triviale Modell aus Teil a. Die Beobachtung von dort bestätigt sich vollständig.
 Die Modelle haben durchaus etwas gelernt, aber fast keine Bestellung kommt über 50 % Betrugswahrscheinlichkeit.
 -->
 
@@ -320,7 +325,7 @@ Undersampling: Im Training bleiben nur 40, 20 oder 10 % der regulären Bestellun
 
 <Bild name="c_konfusion_2" class="h-80 mx-auto" />
 
-<div class="text-center mt-2">
+<div v-click class="text-center mt-2">
 
 Schwellen 0,12 bis 0,13 statt 0,5: **35 bis 40 % der Betrugsfälle erkannt, Precision rund 20 %**
 
@@ -330,6 +335,7 @@ Schwellen 0,12 bis 0,13 statt 0,5: **35 bis 40 % der Betrugsfälle erkannt, Prec
 HENNING (Folien 10–17, ca. 8 Minuten)
 
 [50 s] Dieselben Modelle wie in Stufe 1, nur die Schwelle ist anders.
+[click] Ergebniszeile einblenden.
 Random Forest: 679 Meldungen, davon 140 echter Betrug.
 -->
 
@@ -612,13 +618,13 @@ Ehrlich sagen: Bei so einem kleinen Spiel ist das Netz nicht nötig. Es zeigt ab
 # Unsere Lösung im Überblick
 
 <div class="klassen">
-<div class="klasse fremd"><b>ILernenderSpieler</b><span>Schnittstelle aus TicTacToe.jar</span></div>
-<div class="pfeil">wird erfüllt von</div>
-<div class="klasse"><b>Spieler</b><span>führt das Brett nach, berechnet Züge, startet das Training</span></div>
-<div class="pfeil">benutzt</div>
-<div class="klasse kern"><b>TDLerner</b><span>der Lernprozess: Zugwahl und Lernpartien gegen sich selbst</span></div>
-<div class="pfeil">benutzt</div>
-<div class="klasse"><b>Bewertungsfunktion</b><span><b>NeuronalesNetz</b> (Lösung) oder Wertetabelle (Vergleich)</span></div>
+<div class="klasse fremd" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 200, duration: 450 } }"><b>ILernenderSpieler</b><span>Schnittstelle aus TicTacToe.jar</span></div>
+<div class="pfeil" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 420, duration: 450 } }">wird erfüllt von</div>
+<div class="klasse" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 640, duration: 450 } }"><b>Spieler</b><span>führt das Brett nach, berechnet Züge, startet das Training</span></div>
+<div class="pfeil" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 860, duration: 450 } }">benutzt</div>
+<div class="klasse kern" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 1080, duration: 450 } }"><b>TDLerner</b><span>der Lernprozess: Zugwahl und Lernpartien gegen sich selbst</span></div>
+<div class="pfeil" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 1300, duration: 450 } }">benutzt</div>
+<div class="klasse" v-motion :initial="{ x: -40, opacity: 0 }" :enter="{ x: 0, opacity: 1, transition: { delay: 1520, duration: 450 } }"><b>Bewertungsfunktion</b><span><b>NeuronalesNetz</b> (Lösung) oder Wertetabelle (Vergleich)</span></div>
 </div>
 
 <div class="grid grid-cols-2 gap-10 mt-6 text-sm">
@@ -672,13 +678,13 @@ Wie gut ist diese Stellung für den Spieler, der gerade gezogen hat? Antwort zwi
 
 <table class="brett">
 <tbody>
-<tr><td class="x">X</td><td class="x">X</td><td class="gut">−0,06</td></tr>
-<tr><td class="schlecht">−0,99</td><td class="o">O</td><td class="schlecht">−0,99</td></tr>
-<tr><td class="schlecht">−1,00</td><td class="schlecht">−1,00</td><td class="schlecht">−0,99</td></tr>
+<tr><td class="x">X</td><td class="x">X</td><td :class="$clicks >= 2 ? 'gut' : 'schlecht'"><span v-click="1">−0,06</span></td></tr>
+<tr><td class="schlecht"><span v-click="1">−0,99</span></td><td class="o">O</td><td class="schlecht"><span v-click="1">−0,99</span></td></tr>
+<tr><td class="schlecht"><span v-click="1">−1,00</span></td><td class="schlecht"><span v-click="1">−1,00</span></td><td class="schlecht"><span v-click="1">−0,99</span></td></tr>
 </tbody>
 </table>
 
-<div class="text-sm mt-4">
+<div v-click="2" class="text-sm mt-4">
 
 Bewertung der sechs möglichen Züge durch das trainierte Netz. O blockiert die Reihe, obwohl **nirgends im Programm steht**, dass man eine Dreierreihe verhindern muss.
 
@@ -690,14 +696,16 @@ Bewertung der sechs möglichen Züge durch das trainierte Netz. O blockiert die 
 <!--
 [65 s] Die Kodierung aus Sicht des Spielers ist der Trick, mit dem X und O ohne Zusatzaufwand funktionieren. Jede Lernpartie liefert außerdem Lernschritte für beide Seiten.
 Wichtig für die Regel „keine Spielbäume“: Der Spieler bewertet nur die Stellungen, die er mit einem Zug herstellen kann. Was der Gegner antworten könnte, wird nicht durchgerechnet. Das steckt allein in der gelernten Bewertung.
-Beispiel: Nur der Zug oben rechts ist neutral, alle anderen gelten als verloren.
+Beispiel, zwei Klicks: Zuerst nur die Stellung zeigen und fragen, was O tun sollte.
+[click] Die Bewertungen des Netzes für die sechs freien Felder.
+[click] Nur der Zug oben rechts ist neutral, alle anderen gelten als verloren.
 -->
 
 ---
 
 # Der Lernprozess: Partien gegen sich selbst
 
-```java
+```java {all|6|7-8|9-10|all}
 public void spieleLernpartie() {
     Brett brett = new Brett();
     Brett vorherige = null;          // Stellung nach dem letzten Zug des Gegners
@@ -723,9 +731,12 @@ public void spieleLernpartie() {
 </div>
 
 <!--
-[70 s] Das ist die ganze Lernlogik. Die Zeile mit „lerne“ ist die TD-Formel von vorhin, mit umgedrehtem Vorzeichen, weil abwechselnd zwei Gegner ziehen. Dieselbe Anpassung zeigt die Vorlesung am Nim-Spiel.
+[70 s] Das ist die ganze Lernlogik. Vier Klicks heben die Zeilen nacheinander hervor.
+[click] Der Spieler am Zug sucht seinen besten Zug und merkt sich dessen Wert.
+[click] Die Zeile mit „lerne“ ist die TD-Formel von vorhin, mit umgedrehtem Vorzeichen, weil abwechselnd zwei Gegner ziehen. Dieselbe Anpassung zeigt die Vorlesung am Nim-Spiel.
 Kann B sofort gewinnen, ist w = 1 und die Stellung davor bekommt den Zielwert −1. So lernt das Netz zuerst, was eine verlorene Stellung ist, und danach, dass man blockieren muss.
-Der Zielwert ist immer der beste Zug, auch wenn danach ein zufälliger gespielt wird. Die vielen Zufallszüge verfälschen die Werte deshalb nicht (Off-Policy, wie beim Q-Learning).
+[click] Exploration: Der Zielwert ist immer der beste Zug, auch wenn danach ein zufälliger gespielt wird. Die vielen Zufallszüge verfälschen die Werte deshalb nicht (Off-Policy, wie beim Q-Learning).
+[click] Wieder der ganze Code: Kernidee unten vorlesen.
 -->
 
 ---
@@ -775,15 +786,20 @@ Ein Zufallsgegner findet Fehler nur mit Glück. Deshalb ein **Prüfprogramm**: d
 | ----------: | -------------------------------: |
 |           0 |                      367 |
 |     200.000 |                      4,4 |
-|   1.000.000 |                    **0** |
+|   1.000.000 | <span v-mark.circle.orange="1">**0**</span> |
+
+<div v-click="1">
 
 Nach 1 Mio. Partien sind **alle fünf Läufe unschlagbar,** mit X und mit O. Das gilt auch für das ausgelieferte Netz.
+
+</div>
 
 </div>
 </div>
 
 <!--
 [55 s] Das Prüfprogramm ist ein reines Messwerkzeug in einem eigenen Paket. Der Spieler benutzt es weder beim Lernen noch beim Spielen.
+[click] Die Null wird eingekreist, der Schlusssatz erscheint.
 Ausgeliefertes Netz: als X 94 mögliche Partien, 89 Siege, 5 Remis. Als O 473 Partien, 372 Siege, 101 Remis. Keine Niederlage.
 Die Wertetabelle ist schon nach 20.000 Partien unschlagbar.
 -->
@@ -846,14 +862,15 @@ Parameter (72 Neuronen, ε = 0,5, Lernrate 0,01): Dazu gibt es eine kleine Versu
 </div>
 </div>
 
-<div class="mt-8 kasten">
+<div v-click class="mt-8 kasten">
 
 **Gemeinsame Erfahrung:** Ein einfacher Vergleich (triviales Modell, Wertetabelle) und eine ehrliche Messung haben uns mehr geholfen als ein aufwendigeres Verfahren.
 
 </div>
 
 <!--
-[40 s] Beide Teile in je einem Satz zusammenfassen, dann die gemeinsame Erfahrung.
+[40 s] Beide Teile in je einem Satz zusammenfassen, dann per Klick die gemeinsame Erfahrung.
+[click]
 In Teil I war das triviale Modell „immer nein“ der Maßstab, in Teil II die Wertetabelle.
 -->
 
@@ -868,6 +885,8 @@ Fragen?
 <div class="text-sm opacity-70 mt-8">
 
 Code, Ergebnisdateien und beide Ausarbeitungen liegen im GitHub-Repository
+
+[github.com/JanUwU42/uni-machine-learning](https://github.com/JanUwU42/uni-machine-learning)
 
 </div>
 
