@@ -32,7 +32,7 @@ Jan Osing · Henning Franzen · Jonas Schierhold
 </div>
 
 <!--
-JAN (Folien 1–9, ca. 7 Minuten)
+HENNING (Folien 1–4, ca. 2 Minuten; Folien 16–17 folgen später)
 
 [20 s] Begrüßung, Gruppe vorstellen. Wir zeigen zwei Aufgaben: erst überwachtes Lernen an echten Bestelldaten, dann bestärkendes Lernen an einem Spiel.
 -->
@@ -68,7 +68,7 @@ JAN (Folien 1–9, ca. 7 Minuten)
 
 <!--
 [20 s] Nur den Aufbau nennen: Teil I folgt den Teilaufgaben a bis d, Teil II der Gliederung der Ausarbeitung.
-Jan beginnt mit Teil I, Henning schließt Teil I ab und leitet Teil II ein, Jonas stellt die Lösung zu Teil II vor.
+Henning führt in Teil I ein, Jan stellt die Ergebnisse von Teil I vor, Henning leitet Teil II ein, Jonas stellt die Lösung zu Teil II vor.
 -->
 
 ---
@@ -140,6 +140,8 @@ Die Gliederung folgt CRISP-DM und damit den Teilaufgaben a bis d.
 [45 s] Die Aufgabe lässt das Werkzeug offen, in der Vorlesung wurde KNIME gezeigt. Wir haben vorher nachgefragt, Python und Jupyter Notebook sind in Ordnung.
 Der Prozess, den man in KNIME als Knoten zusammenklickt, steht bei uns als Notebook: Daten laden, aufbereiten, Schwellenwert bestimmen, trainieren, vorhersagen. Screenshots davon sind im Anhang der Ausarbeitung.
 Nachteil ehrlich nennen: kein grafischer Ablauf auf einen Blick. Dafür zeigen wir später ein Prozessdiagramm.
+
+ÜBERGABE an Jan: „Was wir in den Daten gefunden haben, zeigt jetzt Jan.“
 -->
 
 ---
@@ -164,6 +166,8 @@ Nachteil ehrlich nennen: kein grafischer Ablauf auf einen Blick. Dafür zeigen w
 </div>
 
 <!--
+JAN (Folien 5–15, ca. 10 Minuten)
+
 [65 s] Das ist die zentrale Beobachtung von Teil I. Den Satz mit den 94,2 % betonen, er kommt gleich wieder. (Ein Klick unterstreicht ihn.)
 Konsequenz: Accuracy ist hier das falsche Maß. Wir schauen auf Precision und Recall für die Klasse „ja“.
 Es gibt Risikofaktoren (Neukunde, keine E-Mail, hohe Mahnstufe), aber selbst in auffälligen Gruppen sind über 75 % der Bestellungen regulär.
@@ -315,8 +319,6 @@ Wir testen **A allein** (Stufe 2), **B allein** (Stufe 3) und **beides zusammen*
 A ändert nur die Entscheidungsregel, B ändert das Training.
 Beim neuronalen Netz haben wir zusätzlich SMOTE verglichen, es war etwas schlechter als einfaches Oversampling.
 Undersampling: Im Training bleiben nur 40, 20 oder 10 % der regulären Bestellungen bzw. genau so viele wie Betrugsfälle. So zeigt es die Vorlesung am Kreditkarten-Beispiel.
-
-ÜBERGABE an Henning: „Was die beiden Maßnahmen bringen, zeigt jetzt Henning.“
 -->
 
 ---
@@ -332,8 +334,6 @@ Schwellen 0,12 bis 0,13 statt 0,5: **35 bis 40 % der Betrugsfälle erkannt, Prec
 </div>
 
 <!--
-HENNING (Folien 10–17, ca. 8 Minuten)
-
 [50 s] Dieselben Modelle wie in Stufe 1, nur die Schwelle ist anders.
 [click] Ergebniszeile einblenden.
 Random Forest: 679 Meldungen, davon 140 echter Betrug.
@@ -476,7 +476,8 @@ Der Anteil von 11,2 % liegt bewusst über der Betrugsquote von 5,8 %: Wir nehmen
 
 <!--
 [35 s] Schlusssatz Teil I: Das Modell ersetzt keine Prüfung, aber es sagt dem Händler, wo er zuerst hinschauen soll.
-Überleitung: In Teil I gab es 30.000 Beispiele mit richtiger Antwort. In Teil II gibt es gar keine Beispiele.
+
+ÜBERGABE an Henning: „Teil II ist ganz anders, das stellt Henning vor.“
 -->
 
 ---
@@ -522,6 +523,10 @@ Gezählt mit einem eigenen Programm. Bei fehlerfreiem Spiel endet jede Partie un
 </div>
 
 <!--
+HENNING (Folien 16–17, ca. 2:20 Minuten)
+
+Überleitung: In Teil I gab es 30.000 Beispiele mit richtiger Antwort. In Teil II gibt es gar keine Beispiele.
+
 [65 s] Verboten sind auch Regeln wie „besetze die Mitte“ oder „verhindere eine Dreierreihe“. Das muss das Programm selbst herausfinden.
 3 hoch 9 zählt auch unmögliche Stellungen mit, zum Beispiel neun Kreuze.
 Maßstab für einen guten Spieler: Er darf nie verlieren und muss Fehler des Gegners ausnutzen.
@@ -893,7 +898,7 @@ Code, Ergebnisdateien und beide Ausarbeitungen liegen im GitHub-Repository
 </div>
 
 <!--
-Mögliche Fragen zu Teil I (Jan, Henning):
+Mögliche Fragen zu Teil I (Jan):
 - Warum F1 für den Schwellenwert? Keine Kostenangaben in der Aufgabe.
 - Warum nur 20 % Precision? Die Attribute enthalten wenig Signal; drei Verfahren kommen auf dieselbe Grenze.
 - Warum kein Entscheidungsbaum? Der Random Forest besteht aus 300 Entscheidungsbäumen; ein einzelner Baum als Beispiel ist in der Ausarbeitung abgebildet.
